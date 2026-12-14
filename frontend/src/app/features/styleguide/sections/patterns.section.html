@@ -1,0 +1,142 @@
+<section id="battery" aria-labelledby="battery-title">
+  <div class="section-head">
+    <h2 id="battery-title">Battery meter</h2>
+    <p>
+      The signature element. Twenty segments of five percent, the reserve hatched, the charge target
+      as a tick. It appears in the planner, on every stop and in the garage.
+    </p>
+  </div>
+
+  <div class="grid">
+    <v-card>
+      <v-soc-meter [value]="72" [reserve]="15" [target]="80" />
+    </v-card>
+    <v-card>
+      <v-soc-meter label="At this stop" [from]="18" [value]="80" [reserve]="15" />
+    </v-card>
+    <v-card>
+      <v-soc-meter label="On arrival" [value]="11" [reserve]="15" />
+    </v-card>
+  </div>
+  <p class="note">
+    Below the reserve the filled part turns red. Compact size is used inside lists.
+  </p>
+</section>
+
+<section id="cards" aria-labelledby="cards-title">
+  <div class="section-head">
+    <h2 id="cards-title">Cards</h2>
+    <p>
+      Cards group things the user acts on as one unit, like a charging stop or a saved trip.
+      Summaries and settings sit directly on the page.
+    </p>
+  </div>
+
+  <div class="grid">
+    <v-card class="stop">
+      <div class="stop-head">
+        <span class="stop-index figures" aria-hidden="true">1</span>
+        <div class="stop-title">
+          <h3>Motorway services, A13</h3>
+          <p class="note">At km 214 of 512, 0.4 km off route</p>
+        </div>
+      </div>
+      <div class="stop-badges">
+        <v-badge tone="accent"
+          ><svg [lucideIcon]="icons.zap" aria-hidden="true"></svg>150 kW</v-badge
+        >
+        <v-badge tone="outline">CCS</v-badge>
+      </div>
+      <v-soc-meter compact label="Charge" [from]="22" [value]="80" [reserve]="15" />
+      <dl class="facts">
+        <div>
+          <dt>Charging</dt>
+          <dd class="figures">24<span>min</span></dd>
+        </div>
+        <div>
+          <dt>Cost</dt>
+          <dd class="figures">17.40<span>EUR</span></dd>
+        </div>
+      </dl>
+      <button v-button variant="ghost" size="sm" type="button">
+        <svg [lucideIcon]="icons.coffee" aria-hidden="true"></svg>4 places nearby
+      </button>
+    </v-card>
+
+    <v-card variant="flat" class="summary">
+      <h3>Linz to Venice</h3>
+      <dl class="facts facts--grid">
+        <div>
+          <dt>Distance</dt>
+          <dd class="figures">512<span>km</span></dd>
+        </div>
+        <div>
+          <dt>Drive</dt>
+          <dd class="figures">5:41<span>h</span></dd>
+        </div>
+        <div>
+          <dt>Charging</dt>
+          <dd class="figures">41<span>min</span></dd>
+        </div>
+        <div>
+          <dt>Arrive</dt>
+          <dd class="figures">15:22</dd>
+        </div>
+      </dl>
+      <ul class="effects">
+        <li>
+          <svg [lucideIcon]="icons.cold" aria-hidden="true"></svg>2 °C at departure adds about 14 %
+          consumption
+        </li>
+        <li><svg [lucideIcon]="icons.mountain" aria-hidden="true"></svg>1,380 m of climbing</li>
+      </ul>
+    </v-card>
+
+    <v-card variant="sunken">
+      <h3>Sunken</h3>
+      <p class="note">For grouped settings or secondary information inside a panel.</p>
+    </v-card>
+  </div>
+  <p class="note">Card content above is sample data for the layout, not a real plan.</p>
+</section>
+
+<section id="sheet" aria-labelledby="sheet-title">
+  <div class="section-head">
+    <h2 id="sheet-title">Bottom sheet</h2>
+    <p>
+      On phones the planner is a full-screen map with this sheet on top. Drag the handle, or focus
+      it and use Enter or the arrow keys. It snaps to collapsed, half and full.
+    </p>
+  </div>
+
+  <div class="phone">
+    <div class="phone-map" aria-hidden="true">
+      <svg viewBox="0 0 300 600" preserveAspectRatio="xMidYMid slice">
+        <path class="road road--minor" d="M-20 120 C 80 160, 140 90, 320 140" />
+        <path class="road road--minor" d="M40 -20 C 60 200, 20 380, 90 620" />
+        <path class="road road--minor" d="M240 -20 C 210 180, 260 400, 220 620" />
+        <path class="route-casing" d="M70 60 C 120 160, 200 200, 180 300 S 120 460, 210 560" />
+        <path class="route" d="M70 60 C 120 160, 200 200, 180 300 S 120 460, 210 560" />
+        <circle class="stop-dot" cx="182" cy="290" r="9" />
+        <circle class="end-dot" cx="210" cy="560" r="7" />
+        <circle class="start-dot" cx="70" cy="60" r="7" />
+      </svg>
+    </div>
+    <v-sheet [(snap)]="snap" [peekHeight]="132">
+      <div vSheetHeader class="sheet-head">
+        <div>
+          <p class="sheet-title">Linz to Venice</p>
+          <p class="note">512 km, 1 charging stop</p>
+        </div>
+        <p class="sheet-arrive figures">15:22</p>
+      </div>
+      <div class="sheet-body">
+        <v-soc-meter compact label="Start" [value]="85" [reserve]="15" />
+        <v-soc-meter compact label="Stop 1" [from]="22" [value]="80" [reserve]="15" />
+        <v-soc-meter compact label="Arrival" [value]="31" [reserve]="15" />
+        <button v-button block type="button">Save trip</button>
+      </div>
+    </v-sheet>
+  </div>
+  <p class="note">Current state: {{ snap() }}</p>
+</section>

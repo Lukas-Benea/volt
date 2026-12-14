@@ -1,0 +1,402 @@
+<a class="lp-skip" href="#lp-main">{{ 'nav.skip' | transloco }}</a>
+
+<header class="lp-bar">
+  <a class="lp-home" routerLink="/" [attr.aria-label]="'landing.home' | transloco">
+    <v-logo [wordmark]="true" />
+  </a>
+
+  <nav class="strip" [attr.aria-label]="'landing.strip.label' | transloco">
+    <div class="strip-track" aria-hidden="true">
+      <span class="strip-fill" [style.transform]="'scaleX(' + stripPos() + ')'"></span>
+      <span class="strip-car" [style.left.%]="stripPos() * 100"></span>
+    </div>
+    <ol class="strip-points">
+      <li [style.left.%]="0">
+        <button type="button" (click)="jump('start')">{{ trip.from }}</button>
+      </li>
+      @for (s of trip.stops; track s.km; let i = $index) {
+        <li [style.left.%]="stopX[i]" [class.reached]="state().reached >= i">
+          <button type="button" (click)="jump(i)">
+            <span class="visually-hidden">{{ 'landing.strip.stop' | transloco }} </span>{{
+              s.place
+            }}
+          </button>
+        </li>
+      }
+      <li [style.left.%]="100">
+        <button type="button" (click)="jump('end')">{{ trip.to }}</button>
+      </li>
+    </ol>
+    <p class="strip-soc figures" [class.low]="lowBattery()">
+      <span class="visually-hidden">{{ 'landing.battery' | transloco }}</span>
+      <span class="strip-soc-bar" aria-hidden="true"
+        ><span [style.transform]="'scaleX(' + state().soc / 100 + ')'"></span></span
+      >{{ socRounded() }}<span class="unit">%</span>
+    </p>
+  </nav>
+
+  <div class="lp-actions">
+    @if (auth.isLoggedIn()) {
+      <a v-button size="sm" routerLink="/plan">{{ 'landing.openPlanner' | transloco }}</a>
+    } @else {
+      <a class="lp-login" routerLink="/login">{{ 'landing.login' | transloco }}</a>
+      <a v-button size="sm" routerLink="/plan">{{ 'landing.cta' | transloco }}</a>
+    }
+  </div>
+</header>
+
+<main id="lp-main" tabindex="-1">
+  <!-- 1. Anticipation: layered hero. Plate and car move as one world; the car drives on. -->
+  <section class="hero" data-sc-act="pin" data-sc-span="1.4">
+    <div data-sc-stage class="hero-stage">
+      <div class="scene" aria-hidden="true">
+        <div class="scene-world">
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="/landing/hero-plate-m.webp" />
+            <img
+              class="layer plate"
+              src="/landing/hero-plate.webp"
+              srcset="/landing/hero-plate-1280.webp 1280w, /landing/hero-plate.webp 2400w"
+              sizes="100vw"
+              alt=""
+              fetchpriority="high"
+            />
+          </picture>
+          <div class="layer haze"></div>
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="/landing/hero-car-m.webp" />
+            <img
+              class="layer car"
+              src="/landing/hero-car.webp"
+              srcset="/landing/hero-car-1280.webp 1280w, /landing/hero-car.webp 2400w"
+              sizes="100vw"
+              alt=""
+            />
+          </picture>
+        </div>
+        <img
+          class="layer fore"
+          src="/landing/hero-fore.webp"
+          srcset="/landing/hero-fore-1280.webp 1280w, /landing/hero-fore.webp 2400w"
+          sizes="130vw"
+          alt=""
+        />
+      </div>
+
+      <div class="hero-copy">
+        <h1>{{ 'landing.hero.title' | transloco }}</h1>
+      </div>
+      <div class="hero-plate">
+        <p class="hero-lead">{{ 'landing.hero.lead' | transloco }}</p>
+        @if (auth.isLoggedIn()) {
+          <a v-button size="lg" routerLink="/plan">{{ 'landing.openPlanner' | transloco }}</a>
+        } @else {
+          <a v-button size="lg" routerLink="/plan">{{ 'landing.cta' | transloco }}</a>
+        }
+      </div>
+      <p class="hero-next">
+        {{ 'landing.hero.next' | transloco: { distance: distance } }}
+      </p>
+    </div>
+  </section>
+
+  <!-- 2. Unease: what quietly eats range. Ends on one line of silence. -->
+  <section class="doubt" data-sc-act="pin" data-sc-span="1.6">
+    <div data-sc-stage class="doubt-stage">
+      <div class="doubt-lines" data-sc-cue="0 0.7 0 0.12">
+        <p class="doubt-line" data-sc-cue="0 0.7 0 0.12">{{ 'landing.doubt.paper' | transloco }}</p>
+        <p class="doubt-line" data-sc-cue="0.1 0.7 0.08 0.12">
+          {{ 'landing.doubt.cold' | transloco: { pct: extraPct, temp: trip.temperatureC } }}
+        </p>
+        <p class="doubt-line" data-sc-cue="0.24 0.7 0.08 0.12">
+          {{ 'landing.doubt.climb' | transloco: { climb: climb } }}
+        </p>
+        <p class="doubt-line" data-sc-cue="0.38 0.7 0.08 0.12">
+          {{ 'landing.doubt.plug' | transloco }}
+        </p>
+
+        <div class="range" aria-hidden="true">
+          <div class="range-bar">
+            <span class="range-fill"></span><span class="range-climb"></span>
+          </div>
+          <p class="range-labels figures">
+            <span class="range-paper">{{ 'landing.doubt.barPaper' | transloco }}</span>
+            <span class="range-cold">{{
+              'landing.doubt.barCold' | transloco: { km: coldRangeKm }
+            }}</span>
+          </p>
+        </div>
+      </div>
+      <p class="doubt-silence" data-sc-cue="0.74 1 0.1 0.05">
+        {{ 'landing.doubt.silence' | transloco }}
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. The peak: scroll position is the car's position on the real route. -->
+  <section class="drive" #driveAct data-sc-act="pin" data-sc-span="3.4">
+    <div data-sc-stage class="drive-stage">
+      <header class="drive-head">
+        <h2>{{ 'landing.drive.title' | transloco }}</h2>
+        <p class="drive-meta">
+          {{
+            'landing.drive.meta'
+              | transloco
+                : {
+                    vehicle: trip.vehicle,
+                    day: departureDay,
+                    time: departure,
+                    temp: trip.temperatureC,
+                    start: trip.startSoc,
+                    reserve: trip.reserve,
+                  }
+          }}
+        </p>
+      </header>
+
+      <!-- Visual readout only; the figure caption below tells the same drive in words. -->
+      <div
+        class="gauge"
+        aria-hidden="true"
+        [class.low]="lowBattery()"
+        [class.charging]="state().charging >= 0"
+      >
+        <p class="gauge-label">
+          @if (state().charging >= 0) {
+            {{ 'landing.drive.charging' | transloco }}
+          } @else if (state().arrived) {
+            {{ 'landing.drive.arrived' | transloco }}
+          } @else {
+            {{ 'landing.battery' | transloco }}
+          }
+        </p>
+        <p class="gauge-value figures" aria-hidden="true">
+          {{ socRounded() }}<span class="unit">%</span>
+        </p>
+        <div class="gauge-bar" aria-hidden="true">
+          <span class="gauge-reserve" [style.width.%]="trip.reserve"></span>
+          <span class="gauge-fill" [style.transform]="'scaleX(' + state().soc / 100 + ')'"></span>
+        </div>
+        <dl class="readouts figures" aria-hidden="true">
+          <div>
+            <dt>{{ 'landing.drive.distance' | transloco }}</dt>
+            <dd>{{ kmText() }}<span class="unit">km</span></dd>
+          </div>
+          <div>
+            <dt>{{ 'landing.drive.elevation' | transloco }}</dt>
+            <dd>{{ elevText() }}<span class="unit">m</span></dd>
+          </div>
+          <div>
+            <dt>{{ 'landing.drive.clock' | transloco }}</dt>
+            <dd>{{ clock() }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="notes" aria-hidden="true">
+        @for (s of trip.stops; track s.km; let i = $index) {
+          <div class="note" [class.on]="state().charging === i">
+            <p class="note-title">{{ s.name }}</p>
+            <p class="note-text">
+              {{
+                (i === trip.stops.length - 1 ? 'landing.drive.noteLast' : 'landing.drive.noteFirst')
+                  | transloco
+                    : {
+                        arrive: s.arrive,
+                        depart: s.depart,
+                        min: chargeMinutes[i],
+                        reserve: trip.reserve,
+                      }
+              }}
+            </p>
+          </div>
+        }
+        <div class="note" [class.on]="state().arrived">
+          <p class="note-title">{{ trip.to }}</p>
+          <p class="note-text">
+            {{ 'landing.drive.noteArrive' | transloco: { soc: trip.arrivalSoc, time: arrival } }}
+          </p>
+        </div>
+      </div>
+
+      <figure class="profile">
+        <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <clipPath id="lp-travelled">
+              <rect x="0" y="0" height="300" [attr.width]="markerX()" />
+            </clipPath>
+          </defs>
+          @for (e of elevTicks; track e) {
+            <line
+              class="grid"
+              x1="0"
+              x2="1000"
+              [attr.y1]="290 - (e / 1400) * 250"
+              [attr.y2]="290 - (e / 1400) * 250"
+            />
+          }
+          <path class="area" [attr.d]="path.area" />
+          <path class="area area--done" [attr.d]="path.area" clip-path="url(#lp-travelled)" />
+          <path class="line" [attr.d]="path.line" />
+          <path class="line line--done" [attr.d]="path.line" clip-path="url(#lp-travelled)" />
+          @for (s of trip.stops; track s.km; let i = $index) {
+            <line
+              class="stop-rule"
+              [class.reached]="state().reached >= i"
+              [attr.x1]="stopX[i] * 10"
+              [attr.x2]="stopX[i] * 10"
+              y1="0"
+              y2="300"
+            />
+          }
+          <line class="now" [attr.x1]="markerX()" [attr.x2]="markerX()" y1="0" y2="300" />
+        </svg>
+        <span class="car-dot" [style.left.%]="markerX() / 10" [style.top.%]="markerY() / 3"></span>
+        @for (s of trip.stops; track s.km; let i = $index) {
+          <span
+            class="stop-pin"
+            aria-hidden="true"
+            [class.reached]="state().reached >= i"
+            [style.left.%]="stopX[i]"
+          >
+            {{ s.place }}
+          </span>
+        }
+        <div class="axis figures" aria-hidden="true">
+          @for (k of ticks; track k) {
+            <span [style.left.%]="(k / trip.distanceKm) * 100">{{ k }}</span>
+          }
+          <span class="axis-unit">km</span>
+        </div>
+        <figcaption class="visually-hidden">
+          {{
+            'landing.drive.summary'
+              | transloco
+                : {
+                    distance: distance,
+                    climb: climb,
+                    s1: trip.stops[0].name,
+                    a1: trip.stops[0].arrive,
+                    d1: trip.stops[0].depart,
+                    m1: chargeMinutes[0],
+                    s2: trip.stops[1].name,
+                    a2: trip.stops[1].arrive,
+                    d2: trip.stops[1].depart,
+                    m2: chargeMinutes[1],
+                    soc: trip.arrivalSoc,
+                    time: arrival,
+                  }
+          }}
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 4. Trust: the plug seats while the facts about charging speed sit beside it. -->
+  <section class="plug" data-sc-act="scrub" data-sc-span="1.5" data-sc-dwell="0.3">
+    <div data-sc-stage>
+      <picture>
+        <!-- Same breakpoint the engine uses for data-sc-src-mobile. -->
+        <source media="(max-width: 860px)" srcset="/landing/06-plug-poster-m.webp" />
+        <img
+          class="sc-stage__poster"
+          src="/landing/06-plug-poster.webp"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+      <video
+        data-sc-scrub
+        data-sc-src="/landing/06-plug.mp4"
+        data-sc-src-mobile="/landing/06-plug-m.mp4"
+        muted
+        playsinline
+        aria-hidden="true"
+      ></video>
+      <div class="sc-scrim sc-scrim--left" aria-hidden="true"></div>
+      <div class="plug-copy" data-sc-cue="0.1 0.92">
+        <h2>{{ 'landing.plug.title' | transloco }}</h2>
+        <p>
+          {{
+            'landing.plug.body'
+              | transloco
+                : {
+                    arrive: trip.stops[1].arrive,
+                    depart: trip.stops[1].depart,
+                    min: chargeMinutes[1],
+                  }
+          }}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Ease: the stop as a break. A wipe turns the drive into a pause. -->
+  <section class="pause" data-sc-act="flow">
+    <div class="pause-inner">
+      <div class="pause-copy" data-sc-in>
+        <h2>{{ 'landing.pause.title' | transloco: { min: totalChargeMin } }}</h2>
+        <p>{{ 'landing.pause.body' | transloco: { stations: trip.stationsConsidered } }}</p>
+      </div>
+      <figure class="pause-figure" data-sc-reveal="left" data-sc-reveal-at="0.12 0.5">
+        <picture>
+          <source media="(max-width: 47.99rem)" srcset="/landing/town-m.webp" />
+          <img
+            src="/landing/town.webp"
+            width="2000"
+            height="1125"
+            loading="lazy"
+            [attr.alt]="'landing.pause.alt' | transloco"
+          />
+        </picture>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 6. Arrival: the coast, the route complete, one line and one button. -->
+  <section class="arrive" #arrivalAct data-sc-act="scrub" data-sc-span="1.5" data-sc-dwell="0.2">
+    <div data-sc-stage>
+      <picture>
+        <!-- Same breakpoint the engine uses for data-sc-src-mobile. -->
+        <source media="(max-width: 860px)" srcset="/landing/08-coast-poster-m.webp" />
+        <img
+          class="sc-stage__poster"
+          src="/landing/08-coast-poster.webp"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+      <video
+        data-sc-scrub
+        data-sc-src="/landing/08-coast.mp4"
+        data-sc-src-mobile="/landing/08-coast-m.mp4"
+        muted
+        playsinline
+        aria-hidden="true"
+      ></video>
+      <div class="arrive-copy" data-sc-cue="0.08">
+        <h2>{{ 'landing.arrive.title' | transloco: { time: arrival, soc: trip.arrivalSoc } }}</h2>
+        <p>
+          {{
+            'landing.arrive.body'
+              | transloco: { distance: distance, h: totalH, m: totalMin, cost: cost }
+          }}
+        </p>
+        @if (auth.isLoggedIn()) {
+          <a v-button size="lg" routerLink="/plan">{{ 'landing.openPlanner' | transloco }}</a>
+        } @else {
+          <a v-button size="lg" routerLink="/plan">{{ 'landing.cta' | transloco }}</a>
+        }
+      </div>
+      <footer class="lp-foot">
+        <p>{{ 'landing.foot.note' | transloco: { day: computedDay } }}</p>
+        <nav [attr.aria-label]="'landing.foot.label' | transloco">
+          <a routerLink="/support">{{ 'nav.support' | transloco }}</a>
+          <a routerLink="/styleguide">{{ 'landing.foot.styleguide' | transloco }}</a>
+        </nav>
+      </footer>
+    </div>
+  </section>
+</main>

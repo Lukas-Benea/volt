@@ -1,0 +1,109 @@
+<section id="buttons" aria-labelledby="buttons-title">
+  <div class="section-head">
+    <h2 id="buttons-title">Buttons</h2>
+    <p>
+      Labels say what happens: "Plan route", "Save trip", "Delete vehicle". One primary button per
+      view. Every button is at least 44 px tall or has a 44 px hit area.
+    </p>
+  </div>
+
+  <div class="demo">
+    <button v-button type="button">
+      <svg [lucideIcon]="icons.route" aria-hidden="true"></svg>Plan route
+    </button>
+    <button v-button variant="secondary" type="button">Save trip</button>
+    <button v-button variant="ghost" type="button">Cancel</button>
+    <button v-button variant="danger" type="button">
+      <svg [lucideIcon]="icons.trash" aria-hidden="true"></svg>Delete vehicle
+    </button>
+  </div>
+
+  <div class="demo">
+    <button v-button size="lg" type="button">Plan route</button>
+    <button v-button type="button">Plan route</button>
+    <button v-button size="sm" variant="secondary" type="button">
+      <svg [lucideIcon]="icons.plus" aria-hidden="true"></svg>Add stop
+    </button>
+  </div>
+
+  <div class="demo">
+    <button v-button type="button" [loading]="saving()" (click)="fakeSave()">Save trip</button>
+    <button v-button type="button" disabled>Plan route</button>
+    <span class="note">Click "Save trip" to see the loading state.</span>
+  </div>
+
+  <div class="demo">
+    <button v-icon-button type="button" aria-label="Remove stop">
+      <svg [lucideIcon]="icons.close" aria-hidden="true"></svg>
+    </button>
+    <button v-icon-button variant="secondary" type="button" aria-label="Show my location">
+      <svg [lucideIcon]="icons.locate" aria-hidden="true"></svg>
+    </button>
+    <button v-icon-button variant="primary" type="button" aria-label="Add stop">
+      <svg [lucideIcon]="icons.plus" aria-hidden="true"></svg>
+    </button>
+    <span class="note">Icon buttons always have an aria-label.</span>
+  </div>
+</section>
+
+<section id="forms" aria-labelledby="forms-title">
+  <div class="section-head">
+    <h2 id="forms-title">Form controls</h2>
+    <p>
+      Labels sit above the field. Errors appear under the field that caused them, say what is wrong
+      and how to fix it, and are announced to screen readers.
+    </p>
+  </div>
+
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="form-grid">
+      <v-field
+        label="Destination"
+        [error]="error('destination')"
+        hint="City, address or charging station"
+        hasPrefix
+      >
+        <span vPrefix><svg [lucideIcon]="icons.pin"></svg></span>
+        <input
+          vInput
+          type="text"
+          formControlName="destination"
+          placeholder="Search a place"
+          autocomplete="off"
+        />
+      </v-field>
+
+      <v-field label="Email" [error]="error('email')">
+        <input vInput type="email" formControlName="email" autocomplete="email" />
+      </v-field>
+
+      <v-field label="Connector" hint="Only stations with this plug are planned">
+        <select vInput formControlName="connector">
+          <option value="ccs2">CCS (Combo 2)</option>
+          <option value="type2">Type 2</option>
+          <option value="chademo">CHAdeMO</option>
+        </select>
+      </v-field>
+
+      <v-field label="Message" optionalText="Optional">
+        <textarea vInput formControlName="note" rows="4" placeholder="What happened?"></textarea>
+      </v-field>
+
+      <v-slider label="Minimum reserve" unit="%" [min]="5" [max]="40" formControlName="reserve" />
+
+      <div class="stack">
+        <v-segmented label="Distance unit" [options]="unitOptions" formControlName="units" />
+        <v-toggle
+          label="Avoid motorways"
+          description="Slower, but often more chargers on the way"
+          formControlName="avoidHighways"
+        />
+      </div>
+    </div>
+
+    <div class="demo">
+      <button v-button type="submit">Check fields</button>
+      <span class="note">Submits nothing, only shows the error states.</span>
+    </div>
+  </form>
+</section>

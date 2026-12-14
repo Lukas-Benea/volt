@@ -1,0 +1,166 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>{{ 'trips.title' | transloco }}</h1>
+      <p>{{ 'trips.lead' | transloco }}</p>
+    </div>
+    <a v-button routerLink="/plan">{{ 'trips.planNew' | transloco }}</a>
+  </header>
+
+  <div class="layout">
+    <div class="main">
+      @if (stats(); as s) {
+        @if (s.trips > 0) {
+          <section class="stats" [attr.aria-label]="'trips.statsLabel' | transloco">
+            <dl class="figures-row">
+              <div>
+                <dt>{{ 'trips.stats.distance' | transloco }}</dt>
+                <dd class="figures">
+                  {{ s.distanceKm | distance: 'value'
+                  }}<span class="unit">{{ s.distanceKm | distance: 'unit' }}</span>
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'trips.stats.co2' | transloco }}</dt>
+                <dd class="figures">{{ s.co2SavedKg }}<span class="unit">kg</span></dd>
+              </div>
+              <div>
+                <dt>{{ 'trips.stats.stops' | transloco }}</dt>
+                <dd class="figures">{{ s.chargingStops }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'trips.stats.trips' | transloco }}</dt>
+                <dd class="figures">{{ s.trips }}</dd>
+              </div>
+            </dl>
+            <v-month-chart [months]="s.months" />
+          </section>
+        }
+      }
+
+      <section class="list" [attr.aria-label]="'trips.listLabel' | transloco">
+        @if (failed()) {
+          <v-empty-state
+            tone="danger"
+            [icon]="icons.offline"
+            [heading]="'trips.failedTitle' | transloco"
+            [text]="'trips.failedText' | transloco"
+          >
+            <button v-button variant="secondary" type="button" (click)="load()">
+              {{ 'common.retry' | transloco }}
+            </button>
+          </v-empty-state>
+        } @else if (trips() === null) {
+          <p class="visually-hidden" role="status">{{ 'common.loading' | transloco }}</p>
+          @for (i of [1, 2, 3]; track i) {
+            <v-skeleton height="7.5rem" radius="var(--radius-md)" />
+          }
+        } @else if (trips()!.length === 0) {
+          <v-empty-state
+            [icon]="icons.empty"
+            [heading]="'trips.emptyTitle' | transloco"
+            [text]="'trips.emptyText' | transloco"
+          >
+            <a v-button routerLink="/plan">{{ 'trips.planFirst' | transloco }}</a>
+          </v-empty-state>
+        } @else {
+          <ul class="trip-list">
+            @for (t of trips(); track t.id) {
+              <li class="trip">
+                <div class="trip-main">
+                  <h2 class="trip-title">
+                    <a [routerLink]="'/plan'" [queryParams]="{ trip: t.id }">{{ t.title }}</a>
+                  </h2>
+                  <p class="trip-meta">
+                    {{ t.departureAt | day }}, {{ t.vehicleLabel }}
+                    @if (t.shared) {
+                      <v-badge tone="info">{{ 'trips.shared' | transloco }}</v-badge>
+                    }
+                  </p>
+                  <dl class="trip-facts">
+                    <div>
+                      <dt>{{ 'trips.distance' | transloco }}</dt>
+                      <dd class="figures">{{ t.distanceM / 1000 | distance }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'trips.duration' | transloco }}</dt>
+                      <dd class="figures">{{ t.driveSeconds + t.chargeSeconds | duration }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'trips.stops' | transloco }}</dt>
+                      <dd class="figures">{{ t.stopCount }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'trips.cost' | transloco }}</dt>
+                      <dd class="figures">{{ t.cost | money: t.currency }}</dd>
+                    </div>
+                  </dl>
+                </div>
+                <div class="trip-actions">
+                  <a
+                    v-button
+                    variant="secondary"
+                    size="sm"
+                    [routerLink]="'/plan'"
+                    [queryParams]="{ trip: t.id }"
+                    >{{ 'trips.open' | transloco }}</a
+                  >
+                  <button
+                    v-icon-button
+                    type="button"
+                    [attr.aria-label]="'trips.shareFor' | transloco: { title: t.title }"
+                    (click)="share(t)"
+                  >
+                    <svg [lucideIcon]="icons.share" aria-hidden="true"></svg>
+                  </button>
+                  <button
+                    v-icon-button
+                    type="button"
+                    [attr.aria-label]="'trips.gpxFor' | transloco: { title: t.title }"
+                    (click)="gpx(t)"
+                  >
+                    <svg [lucideIcon]="icons.gpx" aria-hidden="true"></svg>
+                  </button>
+                  <button
+                    v-icon-button
+                    type="button"
+                    [attr.aria-label]="'trips.deleteFor' | transloco: { title: t.title }"
+                    (click)="askDelete(t)"
+                  >
+                    <svg [lucideIcon]="icons.del" aria-hidden="true"></svg>
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+          @if (hasMore()) {
+            <button
+              v-button
+              variant="secondary"
+              type="button"
+              class="more"
+              [loading]="loadingMore()"
+              (click)="more()"
+            >
+              {{ 'trips.more' | transloco }}
+            </button>
+          }
+        }
+      </section>
+    </div>
+
+    <v-places-panel class="side" />
+  </div>
+</div>
+
+<v-dialog #confirm [heading]="'trips.deleteTitle' | transloco">
+  <p>{{ 'trips.deleteText' | transloco: { title: toDelete()?.title ?? '' } }}</p>
+  <ng-container vDialogActions>
+    <button v-button variant="ghost" type="button" (click)="confirm.close()">
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button v-button variant="danger" type="button" [loading]="deleting()" (click)="doDelete()">
+      {{ 'trips.deleteConfirm' | transloco }}
+    </button>
+  </ng-container>
+</v-dialog>

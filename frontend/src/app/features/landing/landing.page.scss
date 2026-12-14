@@ -1,0 +1,1076 @@
+@use 'styles/mixins' as m;
+
+// The landing page is art-directed high key in both themes: the photographs are bright, so the
+// page around them stays mint and forest. Values come from the light palette in _tokens.scss.
+html.lp-on {
+  --sc-canvas: #f2f6f4;
+  --sc-surface: #ffffff;
+  --sc-ink: #0f1f1c;
+  --sc-ink-soft: #42564f;
+  --sc-accent: #0e7a57;
+  --sc-accent-ink: #ffffff;
+  --sc-font-display: 'Barlow Condensed', system-ui, sans-serif;
+  --sc-font-text: 'Barlow', system-ui, sans-serif;
+  --sc-shadow-color: 165 35% 8%;
+
+  --lp-mint: #f2f6f4;
+  --lp-sunken: #e3ece8;
+  --lp-forest: #0f1f1c;
+  --lp-forest-deep: #061a17;
+  --lp-ink-soft: #42564f;
+  --lp-line: #cfddd7;
+  --lp-line-strong: #84968f;
+  --lp-emerald: #0e7a57;
+  --lp-emerald-soft: #ddf2e9;
+  --lp-mint-on-dark: #6edcb0;
+  --lp-warning: #8f5f00;
+  --lp-bar-h: 4rem;
+
+  color-scheme: light;
+  background: var(--lp-mint);
+}
+
+// Engine content stays readable if its script never arrives.
+html.lp-on:not(.sc-ready) .lp :is([data-sc-cue], [data-sc-in]) {
+  opacity: 1;
+}
+
+// The engine CSS and script load after the first paint. These rules give every act the size
+// the engine will give it (pinned height = span x 100vh, sticky full-height stage, posters
+// filling the stage), so nothing moves when it mounts. Keep in step with data-sc-span.
+.lp {
+  [data-sc-act='pin'],
+  [data-sc-act='scrub'] {
+    position: relative;
+  }
+
+  [data-sc-span='1.4'] {
+    height: 140vh;
+  }
+
+  [data-sc-span='1.5'] {
+    height: 150vh;
+  }
+
+  [data-sc-span='1.6'] {
+    height: 160vh;
+  }
+
+  [data-sc-span='3.4'] {
+    height: 340vh;
+  }
+
+  [data-sc-stage] {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: clip;
+  }
+
+  [data-sc-stage] :is(video, .sc-stage__poster) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.lp {
+  display: block;
+  color: var(--lp-forest);
+  background: var(--lp-mint);
+  font-family: var(--font-text);
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+
+  ::selection {
+    background: var(--lp-emerald);
+    color: #fff;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .unit {
+    font-size: 0.45em;
+    margin-left: 0.08em;
+    font-weight: 500;
+  }
+
+  .figures {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.lp-skip {
+  position: fixed;
+  left: var(--space-4);
+  top: -4rem;
+  z-index: 100;
+  padding: var(--space-3) var(--space-4);
+  background: var(--lp-forest);
+  color: #fff;
+  border-radius: var(--radius-sm);
+
+  &:focus {
+    top: var(--space-2);
+  }
+}
+
+#lp-main:focus {
+  outline: none;
+}
+
+// ------------------------------------------------------------------ route strip bar --
+.lp-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: var(--lp-bar-h);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding-inline: var(--space-4);
+  background: color-mix(in oklab, var(--lp-mint) 94%, transparent);
+  border-bottom: 1px solid var(--lp-line);
+
+  @include m.desktop {
+    gap: var(--space-8);
+    padding-inline: var(--space-8);
+  }
+}
+
+.lp-home {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+  --logo-size: 1.75rem;
+}
+
+.lp-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.lp-login {
+  display: none;
+  min-height: 44px;
+  align-items: center;
+  color: var(--lp-forest);
+  font-weight: 500;
+  text-underline-offset: 0.25em;
+
+  @include m.desktop {
+    display: inline-flex;
+  }
+}
+
+.strip {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.strip-track {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  height: 2px;
+  margin-inline: var(--space-2);
+  background: var(--lp-line-strong);
+}
+
+.strip-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--lp-emerald);
+  transform-origin: left;
+  height: 4px;
+  top: -1px;
+}
+
+.strip-car {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--lp-forest);
+  border: 3px solid var(--lp-mint);
+  translate: -50% -50%;
+}
+
+.strip-points {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  height: 44px;
+  margin: 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: absolute;
+    top: 0;
+    translate: -50% 0;
+
+    &:first-child {
+      translate: 0 0;
+    }
+
+    &:last-child {
+      translate: -100% 0;
+    }
+  }
+
+  button {
+    min-height: 44px;
+    padding: 0 var(--space-1);
+    border: 0;
+    background: none;
+    color: var(--lp-ink-soft);
+    font: 500 var(--text-xs) / 1 var(--font-text);
+    cursor: pointer;
+    // Labels sit under the line, the button stays a 44 px target.
+    padding-top: 26px;
+    position: relative;
+
+    // Short names like "Linz" are narrower than 44 px; widen the hit area, not the label.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0 -8px;
+    }
+
+    &:hover {
+      color: var(--lp-forest);
+    }
+  }
+
+  li:not(:first-child, :last-child) button::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 16px;
+    width: 10px;
+    height: 10px;
+    translate: -50% 0;
+    border-radius: 2px;
+    background: var(--lp-mint);
+    border: 2px solid var(--lp-line-strong);
+  }
+
+  li.reached button {
+    color: var(--lp-forest);
+  }
+
+  li.reached button::before {
+    background: var(--lp-emerald);
+    border-color: var(--lp-emerald);
+  }
+
+  @media (max-width: 40rem) {
+    li:not(:first-child, :last-child) {
+      display: none;
+    }
+  }
+
+  // Too narrow for two labels next to the readout and the button: the line alone shows
+  // progress, the jump links go away.
+  @media (max-width: 22.5rem) {
+    display: none;
+  }
+}
+
+.strip-soc {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1;
+  min-width: 4.5rem;
+  justify-content: flex-end;
+
+  &.low {
+    color: var(--lp-warning);
+  }
+}
+
+.strip-soc-bar {
+  display: none;
+  width: 3rem;
+  height: 0.6rem;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  padding: 1px;
+  align-self: center;
+
+  span {
+    display: block;
+    height: 100%;
+    background: currentColor;
+    transform-origin: left;
+  }
+
+  @include m.desktop {
+    display: block;
+  }
+}
+
+@media (max-width: 30rem) {
+  .lp-home .word {
+    display: none;
+  }
+}
+
+// ------------------------------------------------------------------------- hero --
+.hero-stage {
+  background: #dfe6e6;
+}
+
+.scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: max(100vw, calc(100svh * 16 / 9));
+  height: max(100svh, calc(100vw * 9 / 16));
+}
+
+.scene-world {
+  position: absolute;
+  inset: 0;
+  transform-origin: 47% 62%;
+  transform: scale(calc(1 + var(--sc-p, 0) * 0.07));
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+// Morning haze over the left slope: an atmosphere plane that also carries the headline.
+.layer.haze {
+  background: radial-gradient(
+    ellipse 62% 58% at 6% 8%,
+    color-mix(in oklab, var(--lp-mint) 84%, transparent) 0%,
+    color-mix(in oklab, var(--lp-mint) 72%, transparent) 45%,
+    transparent 100%
+  );
+  transform: translateY(calc(var(--sc-p, 0) * -3%));
+}
+
+.layer.car {
+  // Drives on along the road towards the valley: left, slightly up, smaller.
+  transform-origin: 69.6% 69.5%;
+  transform: translate(calc(var(--sc-p, 0) * -9%), calc(var(--sc-p, 0) * -2.2%))
+    scale(calc(1 - var(--sc-p, 0) * 0.32));
+}
+
+.layer.fore {
+  // The roadside rail is the nearest plane: it rises fastest and passes over the copy.
+  inset: auto;
+  left: -16%;
+  width: 132%;
+  height: auto;
+  top: 58%;
+  z-index: 3;
+  transform: translateY(calc(var(--sc-p, 0) * -26%));
+}
+
+.hero-copy {
+  position: absolute;
+  z-index: 2;
+  left: var(--space-5);
+  right: var(--space-5);
+  top: calc(var(--lp-bar-h) + var(--space-8));
+  max-width: 44rem;
+  transform: translateY(calc(var(--sc-p, 0) * -6vh));
+  opacity: clamp(0, calc(1 - (var(--sc-p, 0) - 0.5) * 3), 1);
+
+  h1 {
+    font-size: clamp(2.6rem, 1.4rem + 4vw, 5rem);
+    color: var(--lp-forest);
+    max-width: 15ch;
+  }
+
+  @include m.desktop {
+    left: var(--space-16);
+    top: calc(var(--lp-bar-h) + var(--space-12));
+  }
+}
+
+// Lead and action on a mint plate, like a road sign standing in the meadow.
+.hero-plate {
+  position: absolute;
+  z-index: 4;
+  left: var(--space-5);
+  right: var(--space-5);
+  bottom: var(--space-6);
+  max-width: 30rem;
+  padding: var(--space-5);
+  background: var(--lp-mint);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+  opacity: clamp(0, calc(1 - (var(--sc-p, 0) - 0.4) * 4), 1);
+
+  @include m.desktop {
+    left: var(--space-16);
+    bottom: var(--space-12);
+  }
+}
+
+.hero-lead {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-lg);
+  line-height: 1.45;
+  color: var(--lp-forest);
+}
+
+.hero-next {
+  position: absolute;
+  z-index: 4;
+  left: var(--space-5);
+  right: var(--space-5);
+  bottom: var(--space-8);
+  margin: 0;
+  max-width: 30rem;
+  padding: var(--space-4) var(--space-5);
+  background: var(--lp-mint);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-2);
+  font-size: var(--text-md);
+  font-weight: 500;
+  opacity: clamp(0, calc((var(--sc-p, 0) - 0.55) * 4), 1);
+
+  @include m.desktop {
+    left: auto;
+    right: var(--space-16);
+  }
+}
+
+// Phone: its own composition with the portrait plate. The car climbs the road towards the peak.
+@media (max-aspect-ratio: 4/5) {
+  .scene {
+    width: max(100vw, calc(100svh * 9 / 16));
+    height: max(100svh, calc(100vw * 16 / 9));
+  }
+
+  .scene-world {
+    transform-origin: 40% 62%;
+  }
+
+  .layer.car {
+    transform-origin: 59% 76%;
+    transform: translate(calc(var(--sc-p, 0) * -9%), calc(var(--sc-p, 0) * -8%))
+      scale(calc(1 - var(--sc-p, 0) * 0.35));
+  }
+
+  .layer.fore {
+    left: -60%;
+    width: 220%;
+    top: 74%;
+    transform: translateY(calc(var(--sc-p, 0) * -14%));
+  }
+
+  // The car sits low on the portrait plate, so the sign stands in the sky under the
+  // headline instead of in the meadow, where it would hide the car.
+  .hero {
+    --lp-h1-size: clamp(2.3rem, 1.2rem + 6vw, 3.2rem);
+  }
+
+  .hero-copy {
+    top: calc(var(--lp-bar-h) + var(--space-5));
+
+    h1 {
+      font-size: var(--lp-h1-size);
+      line-height: 1.05;
+    }
+  }
+
+  .hero-plate {
+    bottom: auto;
+    top: calc(var(--lp-bar-h) + var(--space-5) + var(--lp-h1-size) * 3.15 + var(--space-6));
+    transform: translateY(calc(var(--sc-p, 0) * -6vh));
+  }
+
+  .hero-lead {
+    font-size: var(--text-md);
+  }
+}
+
+// ------------------------------------------------------------------ doubt (act 2) --
+.doubt-stage {
+  display: grid;
+  align-content: center;
+  padding: calc(var(--lp-bar-h) + var(--space-8)) var(--space-5) var(--space-8);
+  background: var(--lp-mint);
+
+  @include m.desktop {
+    padding-inline: var(--space-16);
+  }
+}
+
+.doubt-lines {
+  grid-area: 1 / 1;
+  max-width: 54rem;
+}
+
+.doubt-line {
+  margin: 0 0 var(--space-3);
+  max-width: none;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 1rem + 2.8vw, 3.4rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+.range {
+  margin-top: var(--space-10);
+  max-width: 46rem;
+  // 1 at the start, 1 / consumption factor after the cold line, climbs hatch the end.
+  --cold: clamp(0, calc((var(--sc-p, 0) - 0.1) / 0.1), 1);
+  --climb: clamp(0, calc((var(--sc-p, 0) - 0.24) / 0.1), 1);
+}
+
+.range-bar {
+  position: relative;
+  height: 1.25rem;
+  background: var(--lp-sunken);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+}
+
+.range-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--lp-emerald);
+  transform-origin: left;
+  transform: scaleX(calc(1 - var(--cold) * 0.099));
+}
+
+.range-climb {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 9.9%;
+  width: calc(var(--climb) * 22%);
+  background: repeating-linear-gradient(-45deg, var(--lp-sunken) 0 5px, transparent 5px 10px);
+}
+
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  max-width: none;
+  font-size: var(--text-md);
+  color: var(--lp-ink-soft);
+
+  .range-cold {
+    opacity: var(--cold);
+  }
+}
+
+.doubt-silence {
+  grid-area: 1 / 1;
+  align-self: center;
+  max-width: 24ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 1.1rem + 3vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+// ------------------------------------------------------------- drive (act 3, peak) --
+.drive-stage {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto 1fr auto;
+  gap: var(--space-4);
+  padding: calc(var(--lp-bar-h) + var(--space-5)) var(--space-5) var(--space-5);
+  background: var(--lp-mint);
+
+  @include m.desktop {
+    grid-template-columns: minmax(18rem, 26rem) 1fr;
+    grid-template-rows: auto 1fr auto;
+    column-gap: var(--space-12);
+    padding: calc(var(--lp-bar-h) + var(--space-8)) var(--space-16) var(--space-8);
+  }
+}
+
+.drive-head {
+  h2 {
+    font-size: clamp(1.6rem, 1rem + 2vw, 2.6rem);
+  }
+
+  @include m.desktop {
+    grid-column: 1 / -1;
+  }
+}
+
+.drive-meta {
+  margin-top: var(--space-2);
+  max-width: 60rem;
+  font-size: var(--text-sm);
+  color: var(--lp-ink-soft);
+}
+
+.gauge {
+  align-self: start;
+
+  @include m.desktop {
+    grid-row: 2;
+    align-self: center;
+  }
+}
+
+.gauge-label {
+  font-weight: 600;
+  font-size: var(--text-sm);
+  color: var(--lp-ink-soft);
+
+  .charging & {
+    color: var(--lp-emerald);
+  }
+}
+
+.gauge-value {
+  margin: 0;
+  font-size: clamp(4.5rem, 2rem + 9vw, 9.5rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: var(--lp-forest);
+
+  .low & {
+    color: var(--lp-warning);
+  }
+
+  .charging & {
+    color: var(--lp-emerald);
+  }
+}
+
+.gauge-bar {
+  position: relative;
+  height: 1.5rem;
+  margin-top: var(--space-3);
+  background: var(--lp-sunken);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+}
+
+.gauge-reserve {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: repeating-linear-gradient(-45deg, #e8d6ad 0 4px, transparent 4px 8px);
+  z-index: 1;
+}
+
+.gauge-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--lp-forest);
+  transform-origin: left;
+  opacity: 0.88;
+
+  .charging & {
+    background: var(--lp-emerald);
+    opacity: 1;
+  }
+
+  .low & {
+    background: var(--lp-warning);
+  }
+}
+
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: var(--space-6);
+  margin: var(--space-5) 0 0;
+
+  dt {
+    font-family: var(--font-text);
+    font-size: var(--text-xs);
+    color: var(--lp-ink-soft);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--text-2xl);
+    font-weight: 600;
+    line-height: 1.1;
+  }
+}
+
+.notes {
+  position: relative;
+  min-height: 5.5rem;
+
+  @include m.desktop {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    min-height: 8rem;
+  }
+}
+
+.note {
+  position: absolute;
+  inset: 0 auto auto 0;
+  max-width: 30rem;
+  padding-left: var(--space-4);
+  border-left: 4px solid var(--lp-emerald);
+  opacity: 0;
+  translate: 0 0.5rem;
+  transition:
+    opacity var(--dur-3) var(--ease-out),
+    translate var(--dur-3) var(--ease-out);
+
+  &.on {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.note-title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+
+.note-text {
+  margin-top: var(--space-1);
+  font-size: var(--text-md);
+}
+
+.profile {
+  position: relative;
+  margin: 0;
+  align-self: end;
+  height: clamp(10rem, 30svh, 22rem);
+
+  @include m.desktop {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .grid {
+    stroke: var(--lp-line);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .area {
+    fill: var(--lp-sunken);
+  }
+
+  .area--done {
+    fill: var(--lp-emerald-soft);
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--lp-line-strong);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .line--done {
+    stroke: var(--lp-emerald);
+    stroke-width: 3;
+  }
+
+  .stop-rule {
+    stroke: var(--lp-line-strong);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+    vector-effect: non-scaling-stroke;
+
+    &.reached {
+      stroke: var(--lp-emerald);
+    }
+  }
+
+  .now {
+    stroke: var(--lp-forest);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.car-dot {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--lp-forest);
+  border: 4px solid var(--lp-mint);
+  box-shadow: var(--shadow-1);
+}
+
+.stop-pin {
+  position: absolute;
+  top: -1.75rem;
+  translate: -50% 0;
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--lp-mint);
+  border: 1px solid var(--lp-line-strong);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+
+  &.reached {
+    background: var(--lp-emerald);
+    border-color: var(--lp-emerald);
+    color: #fff;
+  }
+}
+
+.axis {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1.5rem;
+  height: 1.25rem;
+  font-size: var(--text-xs);
+  color: var(--lp-ink-soft);
+
+  span {
+    position: absolute;
+    translate: -50% 0;
+  }
+
+  span:first-child {
+    translate: 0 0;
+  }
+
+  .axis-unit {
+    right: 0;
+    translate: 0 0;
+  }
+}
+
+.drive-stage {
+  padding-bottom: calc(var(--space-5) + 1.5rem);
+
+  @include m.desktop {
+    padding-bottom: calc(var(--space-8) + 1.5rem);
+  }
+}
+
+// --------------------------------------------------------------- plug (act 4) --
+.plug {
+  --sc-canvas: #061a17;
+  background: var(--lp-forest-deep);
+  color: #e8f2ee;
+}
+
+.plug-copy {
+  position: absolute;
+  z-index: 20;
+  left: var(--space-5);
+  right: var(--space-5);
+  bottom: var(--space-10);
+  max-width: 34rem;
+
+  h2 {
+    font-size: clamp(2rem, 1.2rem + 3vw, 3.8rem);
+    color: #fff;
+  }
+
+  p {
+    margin-top: var(--space-4);
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    color: #dbe9e3;
+  }
+
+  @include m.desktop {
+    left: var(--space-16);
+    top: 50%;
+    bottom: auto;
+    translate: 0 -50%;
+  }
+}
+
+// -------------------------------------------------------------- pause (act 5) --
+.pause {
+  background: var(--lp-mint);
+}
+
+.pause-inner {
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-5);
+
+  @include m.desktop {
+    grid-template-columns: minmax(18rem, 26rem) 1fr;
+    align-items: end;
+    gap: var(--space-12);
+    padding: var(--space-24) var(--space-16);
+  }
+}
+
+.pause-copy {
+  h2 {
+    font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem);
+  }
+
+  p {
+    margin-top: var(--space-4);
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    color: var(--lp-ink-soft);
+  }
+}
+
+.pause-figure {
+  margin: 0;
+
+  img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+  }
+}
+
+// ------------------------------------------------------------ arrival (act 6) --
+.arrive-copy {
+  position: absolute;
+  z-index: 20;
+  left: var(--space-5);
+  right: var(--space-5);
+  top: calc(var(--lp-bar-h) + var(--space-8));
+  max-width: 40rem;
+
+  h2 {
+    font-size: clamp(2.4rem, 1.2rem + 4.4vw, 5rem);
+    color: var(--lp-forest);
+  }
+
+  p {
+    margin: var(--space-4) 0 var(--space-6);
+    font-size: var(--text-lg);
+    line-height: 1.45;
+    color: var(--lp-forest);
+  }
+
+  @include m.desktop {
+    left: var(--space-16);
+    top: calc(var(--lp-bar-h) + var(--space-12));
+  }
+}
+
+.lp-foot {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-3) var(--space-5);
+  background: var(--lp-forest-deep);
+  color: #c9dbd4;
+  font-size: var(--text-xs);
+
+  p {
+    max-width: 60rem;
+  }
+
+  nav {
+    display: flex;
+    gap: var(--space-4);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #fff;
+  }
+
+  @include m.desktop {
+    padding-inline: var(--space-16);
+  }
+}
+
+// ---------------------------------------------------------------- reduced motion --
+@media (prefers-reduced-motion: reduce) {
+  .scene-world,
+  .layer.car,
+  .layer.fore,
+  .hero-copy {
+    transform: none;
+  }
+
+  .hero-copy {
+    opacity: 1;
+  }
+
+  .note {
+    transition: none;
+  }
+}
+
+// Portrait crop of the macro: keep the connector in frame, not the bare paint.
+@media (max-aspect-ratio: 4/5) {
+  .plug :is(video, .sc-stage__poster) {
+    object-position: 72% 50%;
+  }
+
+  // On a phone the copy sits low over the bright handle, so the scrim is a bottom band.
+  .plug .sc-scrim {
+    background: linear-gradient(
+      to top,
+      rgb(6 26 23 / 0.9) 0%,
+      rgb(6 26 23 / 0.78) 38%,
+      rgb(6 26 23 / 0) 66%
+    );
+  }
+
+  .arrive :is(video, .sc-stage__poster) {
+    object-position: 58% 50%;
+  }
+}

@@ -1,0 +1,169 @@
+@use 'styles/mixins' as m;
+
+:host {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  padding: 0 var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+
+  &:active:not([disabled], .is-loading) {
+    transform: translateY(1px);
+  }
+
+  &[disabled] {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  &.v-button--block {
+    display: flex;
+    width: 100%;
+  }
+}
+
+.content {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  ::ng-deep svg.lucide {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
+
+.spinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+:host(.is-loading) {
+  cursor: progress;
+
+  .content {
+    visibility: hidden;
+  }
+}
+
+:host(.v-button--sm) {
+  min-height: var(--control-h-sm);
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+
+  // Keep a 44 px hit area even when the visible button is smaller.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+  }
+}
+
+:host(.v-button--lg) {
+  min-height: var(--control-h-lg);
+  padding: 0 var(--space-6);
+  font-size: var(--text-lg);
+}
+
+:host(.v-button--primary) {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.12);
+
+  &:hover:not([disabled], .is-loading) {
+    background: var(--color-accent-hover);
+  }
+
+  &:active:not([disabled], .is-loading) {
+    background: var(--color-accent-pressed);
+  }
+}
+
+:host(.v-button--secondary) {
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+  color: var(--color-ink);
+
+  &:hover:not([disabled], .is-loading) {
+    background: var(--color-surface-sunken);
+  }
+}
+
+:host(.v-button--ghost) {
+  background: transparent;
+  color: var(--color-ink);
+
+  &:hover:not([disabled], .is-loading) {
+    background: var(--color-surface-sunken);
+  }
+}
+
+:host(.v-button--danger) {
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+
+  &:hover:not([disabled], .is-loading) {
+    filter: brightness(1.08);
+  }
+}
+
+// Icon button
+:host(.v-icon-button) {
+  width: var(--control-h);
+  min-width: var(--control-h);
+  padding: 0;
+  color: var(--color-ink-muted);
+
+  ::ng-deep svg.lucide {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+:host(.v-icon-button--ghost) {
+  background: transparent;
+
+  &:hover {
+    background: var(--color-surface-sunken);
+    color: var(--color-ink);
+  }
+}
+
+:host(.v-icon-button--secondary) {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-1);
+  color: var(--color-ink);
+
+  &:hover {
+    background: var(--color-surface-sunken);
+  }
+}
+
+:host(.v-icon-button--primary) {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+
+  &:hover {
+    background: var(--color-accent-hover);
+  }
+}

@@ -1,0 +1,217 @@
+<div class="page narrow">
+  <header class="page-head">
+    <div>
+      <h1>{{ 'profile.title' | transloco }}</h1>
+      <p>{{ 'profile.lead' | transloco: { email: auth.user()?.email } }}</p>
+    </div>
+    <button v-button variant="secondary" type="button" (click)="auth.logout()">
+      <svg [lucideIcon]="logoutIcon" aria-hidden="true"></svg>{{ 'profile.logout' | transloco }}
+    </button>
+  </header>
+
+  <section class="section" aria-labelledby="pref-title">
+    <div class="section-text">
+      <h2 id="pref-title" class="section-title">{{ 'profile.preferences' | transloco }}</h2>
+      <p>{{ 'profile.preferencesLead' | transloco }}</p>
+    </div>
+    <form class="fields" [formGroup]="settings" (ngSubmit)="saveSettings()" novalidate>
+      <div class="pair">
+        <span class="pair-label">{{ 'profile.unitsLabel' | transloco }}</span>
+        <v-segmented
+          [label]="'profile.unitsLabel' | transloco"
+          [options]="unitOptions"
+          formControlName="unitSystem"
+        />
+      </div>
+      <div class="pair">
+        <span class="pair-label">{{ 'profile.themeLabel' | transloco }}</span>
+        <v-segmented
+          [label]="'profile.themeLabel' | transloco"
+          [options]="themeOptions"
+          formControlName="theme"
+        />
+      </div>
+      <v-toggle
+        [label]="'planner.form.avoidHighways' | transloco"
+        [description]="'profile.highwaysHint' | transloco"
+        formControlName="avoidHighways"
+      />
+      <v-slider
+        [label]="'profile.reserve' | transloco"
+        unit="%"
+        [min]="5"
+        [max]="40"
+        formControlName="defaultReservePct"
+      />
+      <v-slider
+        [label]="'profile.target' | transloco"
+        unit="%"
+        [min]="60"
+        [max]="100"
+        [step]="5"
+        formControlName="defaultChargeTargetPct"
+      />
+      <fieldset class="prices">
+        <legend>{{ 'profile.prices' | transloco: { currency: auth.settings()?.currency } }}</legend>
+        <p class="hint">{{ 'profile.pricesHint' | transloco }}</p>
+        <div class="price-grid">
+          <v-field
+            [label]="'profile.priceHome' | transloco"
+            [error]="err('settings', 'priceHomeKwh')"
+          >
+            <input
+              vInput
+              type="number"
+              inputmode="decimal"
+              step="0.01"
+              formControlName="priceHomeKwh"
+            />
+          </v-field>
+          <v-field [label]="'profile.priceAc' | transloco" [error]="err('settings', 'priceAcKwh')">
+            <input
+              vInput
+              type="number"
+              inputmode="decimal"
+              step="0.01"
+              formControlName="priceAcKwh"
+            />
+          </v-field>
+          <v-field [label]="'profile.priceDc' | transloco" [error]="err('settings', 'priceDcKwh')">
+            <input
+              vInput
+              type="number"
+              inputmode="decimal"
+              step="0.01"
+              formControlName="priceDcKwh"
+            />
+          </v-field>
+        </div>
+      </fieldset>
+      <button v-button type="submit" class="submit" [loading]="savingSettings()">
+        {{ 'profile.saveSettings' | transloco }}
+      </button>
+    </form>
+  </section>
+
+  <section class="section" aria-labelledby="account-title">
+    <div class="section-text">
+      <h2 id="account-title" class="section-title">{{ 'profile.account' | transloco }}</h2>
+    </div>
+    <form class="fields" [formGroup]="profile" (ngSubmit)="saveProfile()" novalidate>
+      <v-field [label]="'auth.name' | transloco" [error]="err('profile', 'displayName')">
+        <input vInput type="text" formControlName="displayName" autocomplete="name" />
+      </v-field>
+      <v-field [label]="'auth.email' | transloco" [error]="err('profile', 'email')">
+        <input vInput type="email" formControlName="email" autocomplete="email" />
+      </v-field>
+      @if (emailChanged()) {
+        <v-field
+          [label]="'profile.currentPassword' | transloco"
+          [hint]="'profile.passwordForEmail' | transloco"
+          [error]="err('profile', 'currentPassword')"
+        >
+          <input
+            vInput
+            type="password"
+            formControlName="currentPassword"
+            autocomplete="current-password"
+          />
+        </v-field>
+      }
+      <button v-button variant="secondary" type="submit" class="submit" [loading]="savingProfile()">
+        {{ 'profile.saveProfile' | transloco }}
+      </button>
+    </form>
+  </section>
+
+  <section class="section" aria-labelledby="password-title">
+    <div class="section-text">
+      <h2 id="password-title" class="section-title">{{ 'profile.password' | transloco }}</h2>
+    </div>
+    <form class="fields" [formGroup]="password" (ngSubmit)="savePassword()" novalidate>
+      <v-field
+        [label]="'profile.currentPassword' | transloco"
+        [error]="err('password', 'currentPassword')"
+      >
+        <input
+          vInput
+          type="password"
+          formControlName="currentPassword"
+          autocomplete="current-password"
+        />
+      </v-field>
+      <v-field
+        [label]="'profile.newPassword' | transloco"
+        [hint]="'auth.passwordHint' | transloco"
+        [error]="err('password', 'newPassword')"
+      >
+        <input vInput type="password" formControlName="newPassword" autocomplete="new-password" />
+      </v-field>
+      <button
+        v-button
+        variant="secondary"
+        type="submit"
+        class="submit"
+        [loading]="savingPassword()"
+      >
+        {{ 'profile.savePassword' | transloco }}
+      </button>
+    </form>
+  </section>
+
+  <section class="section" aria-labelledby="help-title">
+    <div class="section-text">
+      <h2 id="help-title" class="section-title">{{ 'profile.help' | transloco }}</h2>
+    </div>
+    <div class="fields">
+      <p>{{ 'profile.helpText' | transloco }}</p>
+      <a v-button variant="secondary" routerLink="/support" class="submit">{{
+        'profile.contact' | transloco
+      }}</a>
+    </div>
+  </section>
+
+  <section class="section danger" aria-labelledby="delete-title">
+    <div class="section-text">
+      <h2 id="delete-title" class="section-title">{{ 'profile.deleteTitle' | transloco }}</h2>
+    </div>
+    <div class="fields">
+      <p>{{ 'profile.deleteText' | transloco }}</p>
+      <button v-button variant="danger" type="button" class="submit" (click)="openDelete()">
+        {{ 'profile.deleteButton' | transloco }}
+      </button>
+    </div>
+  </section>
+</div>
+
+<v-dialog #deleteDialog [heading]="'profile.deleteTitle' | transloco">
+  <form class="dialog-form" [formGroup]="deleteForm" (ngSubmit)="confirmDelete()" novalidate>
+    <p>{{ 'profile.deleteConfirmText' | transloco }}</p>
+    <v-field
+      [label]="'profile.currentPassword' | transloco"
+      [error]="err('deleteForm', 'currentPassword')"
+    >
+      <input
+        vInput
+        type="password"
+        formControlName="currentPassword"
+        autocomplete="current-password"
+      />
+    </v-field>
+    <button type="submit" hidden></button>
+  </form>
+  <ng-container vDialogActions>
+    <button v-button variant="ghost" type="button" (click)="deleteDialog.close()">
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      v-button
+      variant="danger"
+      type="button"
+      [loading]="deleting()"
+      (click)="confirmDelete()"
+    >
+      {{ 'profile.deleteFinal' | transloco }}
+    </button>
+  </ng-container>
+</v-dialog>

@@ -1,0 +1,251 @@
+@switch (store.state()) {
+  @case ('loading') {
+    <div class="loading" role="status">
+      <p class="loading-text"><v-spinner />{{ 'planner.loading' | transloco }}</p>
+      <v-skeleton height="4.5rem" radius="var(--radius-md)" />
+      <v-skeleton height="9rem" radius="var(--radius-md)" />
+      <v-skeleton height="9rem" radius="var(--radius-md)" />
+    </div>
+  }
+  @case ('error') {
+    <v-empty-state
+      tone="danger"
+      [icon]="icons.off"
+      [heading]="'planner.errorTitle' | transloco"
+      [text]="store.errorMessage()"
+    >
+      <button v-button variant="secondary" type="button" (click)="store.run()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </v-empty-state>
+  }
+  @case ('ready') {
+    @if (store.result(); as res) {
+      <div class="results">
+        @for (w of res.warnings; track w.code) {
+          <p class="warning">
+            <svg [lucideIcon]="icons.warn" aria-hidden="true"></svg
+            >{{ 'warnings.' + w.code | transloco }}
+          </p>
+        }
+
+        @if (store.samePlans()) {
+          <p class="same">
+            <svg [lucideIcon]="icons.info" aria-hidden="true"></svg
+            >{{ 'planner.samePlans' | transloco }}
+          </p>
+        } @else {
+          <div class="tabs" role="tablist" [attr.aria-label]="'planner.strategies' | transloco">
+            @for (s of strategies; track s; let i = $index) {
+              @let p = planFor(s);
+              <button
+                #tab
+                type="button"
+                role="tab"
+                class="tab"
+                [id]="'tab-' + s"
+                [attr.aria-selected]="store.strategy() === s"
+                aria-controls="plan-panel"
+                [tabIndex]="store.strategy() === s ? 0 : -1"
+                (click)="chooseStrategy(s)"
+                (keydown)="onTabKey($event, i)"
+              >
+                <span class="tab-name">{{ 'strategy.' + s | transloco }}</span>
+                @if (p?.summary; as sum) {
+                  <span class="tab-meta figures"
+                    >{{ sum.totalSeconds | duration }},
+                    {{ 'planner.stopsCount' | transloco: { n: p!.stops.length } }}</span
+                  >
+                } @else {
+                  <span class="tab-meta">{{ 'planner.unreachableShort' | transloco }}</span>
+                }
+                @if (p?.recommended) {
+                  <v-badge tone="accent" class="tab-badge">{{
+                    'planner.fastest' | transloco
+                  }}</v-badge>
+                }
+              </button>
+            }
+          </div>
+        }
+
+        @if (store.plan(); as plan) {
+          <div
+            id="plan-panel"
+            role="tabpanel"
+            [attr.aria-labelledby]="store.samePlans() ? null : 'tab-' + plan.strategy"
+            class="panel"
+          >
+            @if (plan.status === 'UNREACHABLE') {
+              <div class="unreachable">
+                <h3>{{ 'planner.unreachable.title' | transloco }}</h3>
+                <p>
+                  {{
+                    'planner.unreachable.where'
+                      | transloco
+                        : { km: (plan.strandedAtKm | distance), reserve: res.inputs.reservePct }
+                  }}
+                  @if (plan.lastReachable; as last) {
+                    {{ 'planner.unreachable.last' | transloco: { name: last.name } }}
+                  }
+                </p>
+                <ul>
+                  <li>{{ 'planner.unreachable.tipCharge' | transloco }}</li>
+                  <li>{{ 'planner.unreachable.tipFilters' | transloco }}</li>
+                  <li>{{ 'planner.unreachable.tipVia' | transloco }}</li>
+                </ul>
+              </div>
+            } @else if (plan.summary; as sum) {
+              <section class="summary" [attr.aria-label]="'planner.summary' | transloco">
+                <div class="arrive">
+                  <span class="arrive-label">{{ 'planner.arrive' | transloco }}</span>
+                  <span class="arrive-time figures">{{ sum.arrivalAt | clock }}</span>
+                  <span class="arrive-total">{{
+                    'planner.totalTime' | transloco: { time: (sum.totalSeconds | duration) }
+                  }}</span>
+                </div>
+                <dl class="totals">
+                  <div>
+                    <dt>{{ 'planner.distance' | transloco }}</dt>
+                    <dd class="figures">
+                      {{ sum.distanceKm | distance: 'value'
+                      }}<span class="unit">{{ sum.distanceKm | distance: 'unit' }}</span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'planner.driving' | transloco }}</dt>
+                    <dd class="figures">{{ sum.driveSeconds | duration }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'planner.charging' | transloco }}</dt>
+                    <dd class="figures">{{ sum.chargeSeconds | duration }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'planner.cost' | transloco }}</dt>
+                    <dd class="figures">{{ sum.costTotal | money: sum.currency }}</dd>
+                  </div>
+                </dl>
+                <ul class="effects">
+                  @if (tempEffect() > 0) {
+                    <li>
+                      <svg [lucideIcon]="icons.temp" aria-hidden="true"></svg
+                      >{{
+                        'planner.effects.cold'
+                          | transloco: { t: res.weather.temperatureC, pct: tempEffect() }
+                      }}
+                    </li>
+                  } @else if (res.weather.source === 'open-meteo') {
+                    <li>
+                      <svg [lucideIcon]="icons.temp" aria-hidden="true"></svg
+                      >{{ 'planner.effects.mild' | transloco: { t: res.weather.temperatureC } }}
+                    </li>
+                  }
+                  <li>
+                    <svg [lucideIcon]="icons.climb" aria-hidden="true"></svg
+                    >{{ 'planner.effects.climb' | transloco: { up: (res.route.climbM | number) } }}
+                  </li>
+                </ul>
+                <details class="co2">
+                  <summary>
+                    <span>{{ 'planner.co2.saved' | transloco: { kg: sum.co2SavedKg } }}</span>
+                  </summary>
+                  <p>
+                    {{
+                      'planner.co2.explain'
+                        | transloco
+                          : {
+                              petrol: sum.co2PetrolKg,
+                              electric: sum.co2ElectricKg,
+                              l: res.assumptions.petrolLitresPer100Km,
+                              g: res.assumptions.gridGCo2PerKwh,
+                            }
+                    }}
+                  </p>
+                </details>
+              </section>
+
+              <ol class="timeline" [attr.aria-label]="'planner.timeline' | transloco">
+                <li class="point">
+                  <span class="dot dot--start" aria-hidden="true"></span>
+                  <div class="point-body">
+                    <p class="point-title">{{ res.inputs.origin.label }}</p>
+                    <p class="point-meta">
+                      {{
+                        'planner.depart'
+                          | transloco
+                            : { time: (sum.departureAt | clock), soc: res.inputs.startSocPct }
+                      }}
+                    </p>
+                  </div>
+                </li>
+                @for (stop of plan.stops; track stop.stationId; let i = $index) {
+                  <li class="stop">
+                    <v-stop-card
+                      [stop]="stop"
+                      [reserve]="res.inputs.reservePct"
+                      [currency]="sum.currency"
+                      [selected]="store.selectedStop() === i"
+                      (pick)="store.selectedStop.set(i)"
+                      (poisChange)="store.pois.set($event)"
+                    />
+                  </li>
+                } @empty {
+                  <li class="point point--note">
+                    <span class="dot dot--none" aria-hidden="true"></span>
+                    <p class="point-meta">{{ 'planner.noStops' | transloco }}</p>
+                  </li>
+                }
+                <li class="point">
+                  <span class="dot dot--end" aria-hidden="true"></span>
+                  <div class="point-body">
+                    <p class="point-title">{{ res.inputs.destination.label }}</p>
+                    <v-soc-meter
+                      compact
+                      [label]="
+                        'planner.arrivalCharge' | transloco: { time: (sum.arrivalAt | clock) }
+                      "
+                      [value]="sum.arrivalSocPct"
+                      [reserve]="res.inputs.reservePct"
+                    />
+                  </div>
+                </li>
+              </ol>
+
+              <section class="elevation" [attr.aria-label]="'planner.elevation.title' | transloco">
+                <h3>{{ 'planner.elevation.title' | transloco }}</h3>
+                <v-elevation-chart [samples]="res.route.elevationProfile" [stopsKm]="stopsKm()" />
+              </section>
+
+              <div class="actions">
+                @if (store.saved(); as trip) {
+                  <p class="saved-note">
+                    {{ 'planner.savedAs' | transloco: { title: trip.title } }}
+                    <a routerLink="/trips">{{ 'planner.viewTrips' | transloco }}</a>
+                  </p>
+                  <div class="action-row">
+                    <button v-button variant="secondary" type="button" (click)="share()">
+                      <svg [lucideIcon]="icons.share" aria-hidden="true"></svg
+                      >{{ (trip.shareUrl ? 'planner.copyLink' : 'planner.share') | transloco }}
+                    </button>
+                    <button v-button variant="secondary" type="button" (click)="exportGpx()">
+                      <svg [lucideIcon]="icons.gpx" aria-hidden="true"></svg
+                      >{{ 'planner.gpx' | transloco }}
+                    </button>
+                  </div>
+                } @else {
+                  <button v-button block type="button" [loading]="store.saving()" (click)="save()">
+                    <svg [lucideIcon]="icons.save" aria-hidden="true"></svg
+                    >{{ 'planner.save' | transloco }}
+                  </button>
+                }
+              </div>
+              <p class="footnote">
+                {{ 'planner.footnote' | transloco: { n: res.stationsConsidered } }}
+              </p>
+            }
+          </div>
+        }
+      </div>
+    }
+  }
+}

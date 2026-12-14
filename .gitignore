@@ -1,0 +1,33 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Old team project (contains secrets and personal data in its history)
+legacy/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+
+# Backend (Maven / Quarkus)
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+*.log
+
+# Frontend (Angular)
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# Landing page build workspace (scroll-craft raw generations)
+scrollcraft/builds/*/out/
+scrollcraft/builds/*/lab/
+scrollcraft/builds/*/node_modules/
+scrollcraft/builds/*/package.json
+scrollcraft/builds/*/package-lock.json

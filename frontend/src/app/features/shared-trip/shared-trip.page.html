@@ -1,0 +1,87 @@
+<header class="head">
+  <a routerLink="/"><v-logo /></a>
+  <a v-button routerLink="/register">{{ 'shared.cta' | transloco }}</a>
+</header>
+
+@if (missing()) {
+  <div class="page">
+    <v-empty-state
+      tone="danger"
+      [icon]="icons.off"
+      [heading]="'shared.missingTitle' | transloco"
+      [text]="'shared.missingText' | transloco"
+    >
+      <a v-button variant="secondary" routerLink="/">{{ 'notFound.action' | transloco }}</a>
+    </v-empty-state>
+  </div>
+} @else if (trip(); as t) {
+  <div class="layout">
+    <div class="map">
+      <v-route-map
+        [geometry]="t.geometry"
+        [origin]="t.origin"
+        [destination]="t.destination"
+        [waypoints]="t.waypoints"
+        [stops]="stops()"
+      />
+    </div>
+    <main class="info">
+      <h1>{{ t.title }}</h1>
+      <p class="meta">
+        {{ 'shared.meta' | transloco: { date: (t.departureAt | day), car: t.vehicleLabel } }}
+      </p>
+      <dl class="totals">
+        <div>
+          <dt>{{ 'planner.distance' | transloco }}</dt>
+          <dd class="figures">{{ t.distanceM / 1000 | distance }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'planner.driving' | transloco }}</dt>
+          <dd class="figures">{{ t.driveSeconds | duration }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'planner.charging' | transloco }}</dt>
+          <dd class="figures">{{ t.chargeSeconds | duration }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'planner.cost' | transloco }}</dt>
+          <dd class="figures">{{ t.cost | money: t.currency }}</dd>
+        </div>
+      </dl>
+      <ol class="stops">
+        @for (s of t.stops; track s.position) {
+          <li>
+            <span class="index figures" aria-hidden="true">{{ s.position }}</span>
+            <div class="stop-body">
+              <p class="stop-name">{{ s.name }}</p>
+              <div class="stop-badges">
+                <v-badge tone="accent"
+                  ><svg [lucideIcon]="icons.zap" aria-hidden="true"></svg
+                  >{{ s.powerKw }} kW</v-badge
+                >
+                <span class="stop-time">{{ s.chargeSeconds | duration }}</span>
+              </div>
+              <v-soc-meter
+                compact
+                [label]="'planner.stop.charge' | transloco"
+                [from]="s.arriveSocPct"
+                [value]="s.departSocPct"
+                [reserve]="t.reservePct"
+              />
+            </div>
+          </li>
+        } @empty {
+          <li class="none">{{ 'planner.noStops' | transloco }}</li>
+        }
+      </ol>
+      <section class="elevation">
+        <h2>{{ 'planner.elevation.title' | transloco }}</h2>
+        <v-elevation-chart [samples]="t.elevationProfile" [stopsKm]="stopsKm()" />
+      </section>
+    </main>
+  </div>
+} @else {
+  <div class="page" role="status">
+    <v-skeleton height="20rem" radius="var(--radius-md)" />
+  </div>
+}

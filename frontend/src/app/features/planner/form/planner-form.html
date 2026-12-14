@@ -1,0 +1,176 @@
+<form class="form" (ngSubmit)="store.run()">
+  <div class="places">
+    <v-place-input
+      [label]="'planner.form.from' | transloco"
+      [placeholder]="'planner.form.fromPlaceholder' | transloco"
+      marker="start"
+      [value]="store.origin()"
+      (valueChange)="store.origin.set($event)"
+    />
+    @for (w of store.waypoints(); track $index; let i = $index) {
+      <div class="via">
+        <v-place-input
+          [label]="('planner.form.via' | transloco) + ' ' + (i + 1)"
+          [placeholder]="'planner.form.viaPlaceholder' | transloco"
+          [value]="w"
+          (valueChange)="store.setWaypoint(i, $event)"
+        />
+        <button
+          v-icon-button
+          type="button"
+          class="via-remove"
+          [attr.aria-label]="'planner.form.removeVia' | transloco"
+          (click)="store.removeWaypoint(i)"
+        >
+          <svg [lucideIcon]="icons.remove" aria-hidden="true"></svg>
+        </button>
+      </div>
+    }
+    <v-place-input
+      [label]="'planner.form.to' | transloco"
+      [placeholder]="'planner.form.toPlaceholder' | transloco"
+      marker="end"
+      [value]="store.destination()"
+      (valueChange)="store.destination.set($event)"
+    />
+    <div class="place-actions">
+      @if (store.waypoints().length < 5) {
+        <button v-button variant="ghost" size="sm" type="button" (click)="store.addWaypoint()">
+          <svg [lucideIcon]="icons.add" aria-hidden="true"></svg
+          >{{ 'planner.form.addVia' | transloco }}
+        </button>
+      }
+      <button v-button variant="ghost" size="sm" type="button" (click)="store.swap()">
+        <svg [lucideIcon]="icons.swap" aria-hidden="true"></svg
+        >{{ 'planner.form.swap' | transloco }}
+      </button>
+    </div>
+  </div>
+
+  @if (store.vehicles(); as vehicles) {
+    @if (vehicles.length === 0) {
+      <div class="no-car" role="status">
+        <p>{{ 'planner.form.noCar' | transloco }}</p>
+        <a v-button variant="secondary" routerLink="/garage">{{
+          'planner.form.addCar' | transloco
+        }}</a>
+      </div>
+    } @else {
+      <div class="car">
+        <v-field [label]="'planner.form.car' | transloco">
+          <select
+            vInput
+            name="vehicle"
+            [ngModel]="store.vehicleId()"
+            (ngModelChange)="store.selectVehicle($event)"
+          >
+            @for (v of vehicles; track v.id) {
+              <option [value]="v.id">{{ v.label }}</option>
+            }
+          </select>
+        </v-field>
+        <v-slider
+          name="soc"
+          [label]="'planner.form.charge' | transloco"
+          unit="%"
+          [min]="5"
+          [max]="100"
+          [ngModel]="store.startSoc()"
+          (ngModelChange)="store.startSoc.set($event)"
+        />
+        @if (rangeKm(); as km) {
+          <p class="range">
+            {{
+              'planner.form.range' | transloco: { range: (km | distance), reserve: store.reserve() }
+            }}
+          </p>
+        }
+      </div>
+    }
+  }
+
+  <details class="options">
+    <summary>
+      <svg [lucideIcon]="icons.options" aria-hidden="true"></svg>
+      <span>{{ 'planner.form.options' | transloco }}</span>
+      @if (optionsChanged()) {
+        <span class="count">{{ optionsChanged() }}</span>
+      }
+    </summary>
+    <div class="options-body">
+      <v-slider
+        name="reserve"
+        [label]="'planner.form.reserve' | transloco"
+        unit="%"
+        [min]="5"
+        [max]="40"
+        [ngModel]="store.reserve()"
+        (ngModelChange)="store.reserve.set($event)"
+      />
+      <v-slider
+        name="target"
+        [label]="'planner.form.target' | transloco"
+        unit="%"
+        [min]="60"
+        [max]="100"
+        [step]="5"
+        [ngModel]="store.target()"
+        (ngModelChange)="store.target.set($event)"
+      />
+      <v-field [label]="'planner.form.departure' | transloco">
+        <input
+          vInput
+          type="datetime-local"
+          name="departure"
+          [ngModel]="store.departure()"
+          (ngModelChange)="store.departure.set($event)"
+        />
+      </v-field>
+      <v-toggle
+        name="highways"
+        [label]="'planner.form.avoidHighways' | transloco"
+        [description]="'planner.form.avoidHighwaysHint' | transloco"
+        [ngModel]="store.avoidHighways()"
+        (ngModelChange)="store.avoidHighways.set($event)"
+      />
+      @if (connectorOptions().length > 1) {
+        <fieldset class="chips">
+          <legend>{{ 'planner.form.connectors' | transloco }}</legend>
+          <p class="hint">{{ 'planner.form.connectorsHint' | transloco }}</p>
+          <div class="chip-row">
+            @for (c of connectorOptions(); track c) {
+              <button
+                v-chip
+                [pressed]="store.connectors().includes(c)"
+                (pressedChange)="store.toggleConnector(c, $event)"
+              >
+                {{ 'connector.' + c | transloco }}
+              </button>
+            }
+          </div>
+        </fieldset>
+      }
+      <div class="power">
+        <span class="power-label" id="power-label">{{ 'planner.form.minPower' | transloco }}</span>
+        <v-segmented
+          name="power"
+          [label]="'planner.form.minPower' | transloco"
+          [options]="powerOptions"
+          [ngModel]="store.minPowerKw()"
+          (ngModelChange)="store.minPowerKw.set($event)"
+        />
+      </div>
+    </div>
+  </details>
+
+  <button
+    v-button
+    size="lg"
+    block
+    type="submit"
+    [disabled]="!store.canPlan()"
+    [loading]="store.state() === 'loading'"
+  >
+    <svg [lucideIcon]="icons.plan" aria-hidden="true"></svg>{{ 'planner.form.submit' | transloco }}
+  </button>
+</form>

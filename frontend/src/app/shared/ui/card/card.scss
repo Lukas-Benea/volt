@@ -1,0 +1,38 @@
+@use 'styles/mixins' as m;
+
+:host {
+  display: block;
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+
+:host(.v-card--raised) {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-1);
+}
+
+:host(.v-card--flat) {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+:host(.v-card--sunken) {
+  background: var(--color-surface-sunken);
+}
+
+:host(.v-card--pad-md) {
+  padding: var(--space-4);
+
+  @include m.tablet {
+    padding: var(--space-5);
+  }
+}
+
+:host(.v-card--pad-lg) {
+  padding: var(--space-6);
+
+  @include m.tablet {
+    padding: var(--space-8);
+  }
+}

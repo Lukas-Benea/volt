@@ -1,0 +1,69 @@
+<label class="label" [for]="id">{{ label() }}</label>
+<div class="control">
+  <span class="marker" [attr.data-kind]="marker()" aria-hidden="true"></span>
+  <input
+    #field
+    [id]="id"
+    class="input"
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    spellcheck="false"
+    aria-autocomplete="list"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="id + '-list'"
+    [attr.aria-activedescendant]="open() && active() >= 0 ? optionId(active()) : null"
+    [placeholder]="placeholder()"
+    [value]="text()"
+    (focus)="onFocus()"
+    (input)="onInput($event)"
+    (keydown)="onKey($event)"
+  />
+  @if (loading() || locating()) {
+    <v-spinner class="busy" />
+  } @else if (value()) {
+    <button
+      type="button"
+      class="clear"
+      [attr.aria-label]="'planner.place.clear' | transloco"
+      (click)="clear()"
+    >
+      <svg [lucideIcon]="icons.clear" aria-hidden="true"></svg>
+    </button>
+  }
+</div>
+
+<div class="popup" [hidden]="!open()">
+  <ul class="list" [id]="id + '-list'" role="listbox" [attr.aria-label]="label()">
+    @for (opt of options(); track opt.id; let i = $index) {
+      <li
+        role="option"
+        class="option"
+        [id]="optionId(i)"
+        [attr.aria-selected]="i === active()"
+        tabindex="-1"
+        (mousedown)="$event.preventDefault()"
+        (click)="choose(opt)"
+        (keydown.enter)="choose(opt)"
+        (mouseenter)="active.set(i)"
+      >
+        <svg [lucideIcon]="opt.icon" class="option-icon" aria-hidden="true"></svg>
+        <span class="option-text">
+          <span class="option-label">{{ opt.label }}</span>
+          @if (opt.context) {
+            <span class="option-context">{{ opt.context }}</span>
+          }
+        </span>
+      </li>
+    }
+  </ul>
+  @if (showEmpty()) {
+    <p class="note">{{ 'planner.place.none' | transloco }}</p>
+  }
+  @if (failed()) {
+    <p class="note note--error" role="alert">{{ 'planner.place.failed' | transloco }}</p>
+  }
+  @if (text().trim().length > 0 && text().trim().length < 3) {
+    <p class="note">{{ 'planner.place.keepTyping' | transloco }}</p>
+  }
+</div>

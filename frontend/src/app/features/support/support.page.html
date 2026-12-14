@@ -1,0 +1,66 @@
+@if (!auth.isLoggedIn()) {
+  <header class="public-head">
+    <a routerLink="/"><v-logo /></a>
+    <a v-button variant="ghost" routerLink="/login">{{ 'auth.login.submit' | transloco }}</a>
+  </header>
+}
+
+<!-- Inside the shell the page already sits in <main>; on its own it is the main region. -->
+<div class="page narrow" [attr.role]="auth.isLoggedIn() ? null : 'main'">
+  <div class="page-head">
+    <div>
+      <h1>{{ 'support.title' | transloco }}</h1>
+      <p>{{ 'support.lead' | transloco }}</p>
+    </div>
+  </div>
+
+  @if (ticket(); as t) {
+    <section class="done" role="status">
+      <svg [lucideIcon]="doneIcon" aria-hidden="true"></svg>
+      <h2>{{ 'support.doneTitle' | transloco }}</h2>
+      <p class="ref figures">{{ t.reference }}</p>
+      <p>{{ 'support.doneText' | transloco: { email: form.controls.email.value } }}</p>
+      <button v-button variant="secondary" type="button" (click)="another()">
+        {{ 'support.another' | transloco }}
+      </button>
+    </section>
+  } @else {
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (formError()) {
+        <p class="form-error" role="alert">{{ formError() }}</p>
+      }
+      <div class="grid">
+        <v-field [label]="'auth.name' | transloco" [error]="err('name')">
+          <input vInput type="text" formControlName="name" autocomplete="name" />
+        </v-field>
+        <v-field
+          [label]="'auth.email' | transloco"
+          [error]="err('email')"
+          [hint]="'support.emailHint' | transloco"
+        >
+          <input vInput type="email" formControlName="email" autocomplete="email" />
+        </v-field>
+      </div>
+      <v-field [label]="'support.category' | transloco">
+        <select vInput formControlName="category">
+          @for (c of categories; track c) {
+            <option [value]="c">{{ 'support.categories.' + c | transloco }}</option>
+          }
+        </select>
+      </v-field>
+      <v-field [label]="'support.subject' | transloco" [error]="err('subject')">
+        <input vInput type="text" formControlName="subject" />
+      </v-field>
+      <v-field
+        [label]="'support.message' | transloco"
+        [hint]="'support.messageHint' | transloco"
+        [error]="err('message')"
+      >
+        <textarea vInput rows="7" formControlName="message"></textarea>
+      </v-field>
+      <button v-button type="submit" class="submit" [loading]="sending()">
+        {{ 'support.send' | transloco }}
+      </button>
+    </form>
+  }
+</div>

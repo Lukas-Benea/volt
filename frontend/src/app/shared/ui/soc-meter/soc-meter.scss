@@ -1,0 +1,147 @@
+@use 'styles/mixins' as m;
+
+:host {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-muted);
+}
+
+.value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+}
+
+.from {
+  color: var(--color-ink-subtle);
+  font-size: 0.7em;
+}
+
+.arrow {
+  align-self: center;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: var(--color-ink-subtle);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.unit {
+  margin-left: 0.08em;
+  font-size: 0.5em;
+  font-weight: var(--weight-medium);
+  color: var(--color-ink-subtle);
+}
+
+.track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 2px;
+  height: 1.25rem;
+  padding: 3px;
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-sunken);
+}
+
+.reserve {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--reserve);
+  border-radius: var(--radius-xs) 0 0 var(--radius-xs);
+  background: repeating-linear-gradient(-45deg, var(--color-hatch) 0 2px, transparent 2px 6px);
+  border-right: 2px solid var(--color-ink-subtle);
+  z-index: 0;
+}
+
+.seg {
+  position: relative;
+  z-index: 1;
+  border-radius: 2px;
+  background: transparent;
+
+  &[data-state='filled'] {
+    background: var(--color-accent);
+  }
+
+  &[data-state='existing'] {
+    background: var(--color-border-strong);
+  }
+
+  &[data-state='low'] {
+    background: var(--color-danger);
+  }
+}
+
+.target {
+  position: absolute;
+  z-index: 2;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-ink);
+  border-radius: 1px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--color-ink-subtle);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.swatch {
+  width: 0.875rem;
+  height: 0.625rem;
+  border-radius: 2px;
+}
+
+.swatch--reserve {
+  background: repeating-linear-gradient(-45deg, var(--color-hatch) 0 2px, transparent 2px 4px);
+  box-shadow: inset 0 0 0 1px var(--color-ink-subtle);
+}
+
+.swatch--target {
+  width: 2px;
+  height: 0.875rem;
+  background: var(--color-ink);
+}
+
+:host(.is-compact) {
+  gap: var(--space-1);
+
+  .value {
+    font-size: var(--text-xl);
+  }
+
+  .track {
+    height: 0.875rem;
+    padding: 2px;
+  }
+}

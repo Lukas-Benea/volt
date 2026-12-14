@@ -1,0 +1,86 @@
+<section id="feedback" aria-labelledby="feedback-title">
+  <div class="section-head">
+    <h2 id="feedback-title">Badges and toasts</h2>
+    <p>
+      Badges label attributes and states. Toasts confirm an action in the same words as its button
+      and offer an undo where it makes sense. Errors stay until dismissed.
+    </p>
+  </div>
+
+  <div class="demo">
+    <v-badge tone="accent"><svg [lucideIcon]="icons.zap" aria-hidden="true"></svg>150 kW</v-badge>
+    <v-badge tone="outline">CCS</v-badge>
+    <v-badge tone="outline">Type 2</v-badge>
+    <v-badge>Active</v-badge>
+    <v-badge tone="success"
+      ><svg [lucideIcon]="icons.check" aria-hidden="true"></svg>No charging needed</v-badge
+    >
+    <v-badge tone="danger"
+      ><svg [lucideIcon]="icons.alert" aria-hidden="true"></svg>Below reserve</v-badge
+    >
+    <v-badge tone="info">Shared</v-badge>
+  </div>
+
+  <div class="demo">
+    <button v-button variant="secondary" type="button" (click)="showSaved()">Save trip</button>
+    <button v-button variant="secondary" type="button" (click)="showDeleted()">
+      Delete vehicle
+    </button>
+    <button v-button variant="secondary" type="button" (click)="showInfo()">Update prices</button>
+    <button v-button variant="secondary" type="button" (click)="showError()">
+      Trigger an error
+    </button>
+  </div>
+</section>
+
+<section id="states" aria-labelledby="states-title">
+  <div class="section-head">
+    <h2 id="states-title">Loading, empty, error</h2>
+    <p>
+      Every list and panel has all three. Loading keeps the layout of the real content. Empty says
+      what to do next. Errors say what failed and offer a way out.
+    </p>
+  </div>
+
+  <div class="states">
+    <div class="state-box" aria-busy="true">
+      <p class="state-label">Loading</p>
+      <div class="loading-row" role="status">
+        <v-spinner />
+        <span>Finding charging stations along your route</span>
+      </div>
+      @for (i of [1, 2, 3]; track i) {
+        <div class="skeleton-row">
+          <v-skeleton width="2.75rem" height="2.75rem" radius="var(--radius-sm)" />
+          <div class="skeleton-lines">
+            <v-skeleton width="70%" height="1rem" />
+            <v-skeleton width="40%" height="0.75rem" />
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="state-box">
+      <p class="state-label">Empty</p>
+      <v-empty-state
+        [icon]="icons.route"
+        heading="No trips yet"
+        text="Plan a route and save it. Your trips and their charging stops show up here."
+      >
+        <button v-button type="button">Plan a route</button>
+      </v-empty-state>
+    </div>
+
+    <div class="state-box">
+      <p class="state-label">Error</p>
+      <v-empty-state
+        tone="danger"
+        [icon]="icons.offline"
+        heading="Stations could not be loaded"
+        text="OpenChargeMap did not answer. Your route is still shown; charging stops are missing."
+      >
+        <button v-button variant="secondary" type="button">Try again</button>
+      </v-empty-state>
+    </div>
+  </div>
+</section>

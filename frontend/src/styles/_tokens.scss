@@ -1,0 +1,182 @@
+// Design tokens. Every colour, size and duration in the app comes from here.
+// Components never use raw hex values; see docs/DESIGN.md for the reasoning.
+
+@mixin light-theme {
+  color-scheme: light;
+
+  --color-canvas: #f2f6f4;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #e3ece8;
+  --color-surface-raised: #ffffff;
+  --color-surface-inverse: #0f1f1c;
+  --color-border: #cfddd7;
+  --color-border-strong: #84968f;
+
+  --color-ink: #0f1f1c;
+  --color-ink-muted: #42564f;
+  --color-ink-subtle: #586b65;
+  --color-ink-inverse: #f2f6f4;
+
+  --color-accent: #0e7a57;
+  --color-accent-hover: #0b6a4b;
+  --color-accent-pressed: #095a40;
+  --color-on-accent: #ffffff;
+  --color-accent-text: #0b6a4b;
+  --color-accent-soft: #ddf2e9;
+
+  --color-info: #245fb8;
+  --color-info-soft: #dce7f7;
+  --color-success: #0b6a4b;
+  --color-success-soft: #ddf2e9;
+  --color-danger: #b8322a;
+  --color-danger-soft: #f8dedb;
+  --color-on-danger: #ffffff;
+  --color-warning: #8f5f00;
+  --color-warning-soft: #fff1cc;
+
+  --color-focus: #245fb8;
+  --color-switch-thumb: #ffffff;
+  --color-scrim: rgb(6 26 23 / 0.45);
+  --color-hatch: rgb(15 31 28 / 0.18);
+
+  --shadow-1: 0 1px 2px rgb(6 26 23 / 0.08), 0 1px 1px rgb(6 26 23 / 0.04);
+  --shadow-2: 0 8px 20px -6px rgb(6 26 23 / 0.16), 0 2px 4px rgb(6 26 23 / 0.06);
+  --shadow-3: 0 20px 44px -14px rgb(6 26 23 / 0.3), 0 4px 10px rgb(6 26 23 / 0.08);
+}
+
+@mixin dark-theme {
+  color-scheme: dark;
+
+  --color-canvas: #061a17;
+  --color-surface: #0c2420;
+  --color-surface-sunken: #04130f;
+  --color-surface-raised: #12302a;
+  --color-surface-inverse: #e8f2ee;
+  --color-border: #1f3d36;
+  --color-border-strong: #5e7f75;
+
+  --color-ink: #e8f2ee;
+  --color-ink-muted: #a9c2b9;
+  --color-ink-subtle: #86a097;
+  --color-ink-inverse: #0f1f1c;
+
+  --color-accent: #3dcb95;
+  --color-accent-hover: #5ed8a9;
+  --color-accent-pressed: #2fb07f;
+  --color-on-accent: #04130f;
+  --color-accent-text: #6edcb0;
+  --color-accent-soft: rgb(61 203 149 / 0.14);
+
+  --color-info: #7fa9e8;
+  --color-info-soft: rgb(127 169 232 / 0.16);
+  --color-success: #6edcb0;
+  --color-success-soft: rgb(61 203 149 / 0.14);
+  --color-danger: #f07a70;
+  --color-danger-soft: rgb(240 122 112 / 0.16);
+  --color-on-danger: #04130f;
+  --color-warning: #ffd466;
+  --color-warning-soft: rgb(255 194 51 / 0.14);
+
+  --color-focus: #7fa9e8;
+  --color-switch-thumb: #e8f2ee;
+  --color-scrim: rgb(0 0 0 / 0.55);
+  --color-hatch: rgb(232 242 238 / 0.2);
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 8px 20px -6px rgb(0 0 0 / 0.55), 0 2px 4px rgb(0 0 0 / 0.3);
+  --shadow-3: 0 20px 44px -14px rgb(0 0 0 / 0.7), 0 4px 10px rgb(0 0 0 / 0.35);
+}
+
+:root {
+  // Type
+  --font-text: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-4xl: 3.052rem;
+  --text-5xl: 3.815rem;
+
+  --leading-tight: 1.05;
+  --leading-snug: 1.25;
+  --leading-body: 1.5;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  // Space (4 px grid)
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  // Radius by hierarchy
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  // Controls
+  --control-h: 2.75rem;
+  --control-h-lg: 3.25rem;
+  --control-h-sm: 2.25rem;
+  --focus-ring: 3px solid var(--color-focus);
+  --focus-offset: 2px;
+
+  // Layout
+  --content-max: 72rem;
+  --measure: 68ch;
+  --rail-w: 5.5rem;
+  --panel-w: 25rem;
+
+  // Motion
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.6, 0, 0.3, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+
+  // Layers
+  --z-map: 0;
+  --z-panel: 20;
+  --z-sheet: 30;
+  --z-nav: 40;
+  --z-dialog: 50;
+  --z-toast: 60;
+
+  @include light-theme;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-theme;
+  }
+}
+
+:root[data-theme='dark'] {
+  @include dark-theme;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+  }
+}

@@ -1,0 +1,105 @@
+@use 'styles/mixins' as m;
+
+:host {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.value {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+}
+
+.unit {
+  margin-left: 0.15em;
+  font-family: var(--font-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-ink-subtle);
+}
+
+input[type='range'] {
+  --track-h: 0.5rem;
+  --thumb: 1.5rem;
+
+  width: 100%;
+  height: var(--control-h);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+
+  &:focus-visible {
+    outline: none;
+
+    &::-webkit-slider-thumb {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+
+    &::-moz-range-thumb {
+      outline: var(--focus-ring);
+      outline-offset: var(--focus-offset);
+    }
+  }
+
+  &::-webkit-slider-runnable-track {
+    height: var(--track-h);
+    border-radius: var(--radius-pill);
+    background: linear-gradient(
+      to right,
+      var(--color-accent) var(--fill),
+      var(--color-surface-sunken) var(--fill)
+    );
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+
+  &::-moz-range-track {
+    height: var(--track-h);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-sunken);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+
+  &::-moz-range-progress {
+    height: var(--track-h);
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+  }
+
+  &::-webkit-slider-thumb {
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc((var(--track-h) - var(--thumb)) / 2);
+    border: 2px solid var(--color-on-accent);
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: var(--shadow-1);
+    appearance: none;
+  }
+
+  &::-moz-range-thumb {
+    width: var(--thumb);
+    height: var(--thumb);
+    border: 2px solid var(--color-on-accent);
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}

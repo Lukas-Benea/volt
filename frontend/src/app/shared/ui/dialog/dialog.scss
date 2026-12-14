@@ -1,0 +1,96 @@
+@use 'styles/mixins' as m;
+
+dialog {
+  width: 100%;
+  max-width: 100%;
+  max-height: 92dvh;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-3);
+
+  &::backdrop {
+    background: var(--color-scrim);
+  }
+
+  &[open] {
+    animation: rise var(--dur-3) var(--ease-out);
+  }
+
+  @include m.tablet {
+    width: min(32rem, calc(100vw - 2rem));
+    margin: auto;
+    border-radius: var(--radius-lg);
+
+    &.wide {
+      width: min(44rem, calc(100vw - 2rem));
+    }
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  max-height: 92dvh;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-3) var(--space-2) var(--space-5);
+
+  h2 {
+    font-size: var(--text-xl);
+  }
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-sunken);
+  }
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+.body {
+  padding: var(--space-2) var(--space-5) var(--space-4);
+  overflow-y: auto;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+
+  &:empty {
+    display: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(2rem);
+    opacity: 0;
+  }
+}

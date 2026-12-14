@@ -1,0 +1,46 @@
+<h1 class="visually-hidden">{{ 'planner.title' | transloco }}</h1>
+
+<div class="map">
+  <v-route-map
+    [geometry]="store.result()?.route?.geometry ?? null"
+    [origin]="store.origin()"
+    [destination]="store.destination()"
+    [waypoints]="store.request()?.waypoints ?? []"
+    [stops]="mapStops()"
+    [selectedStop]="store.selectedStop()"
+    [pois]="store.pois()"
+    [bottomInset]="bottomInset()"
+    (stopSelect)="selectStop($event)"
+  />
+</div>
+
+@if (desktop()) {
+  <aside class="panel" [attr.aria-label]="'planner.panel' | transloco">
+    <header class="panel-head">
+      <h2>{{ 'planner.heading' | transloco }}</h2>
+    </header>
+    <v-planner-form />
+    <v-plan-results />
+  </aside>
+} @else {
+  <v-sheet [(snap)]="snap" [peekHeight]="128">
+    <div vSheetHeader class="sheet-head">
+      @if (store.plan()?.summary; as sum) {
+        <div>
+          <p class="sheet-title">{{ store.result()!.inputs.destination.label }}</p>
+          <p class="sheet-meta">
+            {{ sum.distanceKm | distance }},
+            {{ 'planner.stopsCount' | transloco: { n: store.plan()!.stops.length } }}
+          </p>
+        </div>
+        <p class="sheet-arrive figures">{{ sum.arrivalAt | clock }}</p>
+      } @else {
+        <p class="sheet-title">{{ 'planner.heading' | transloco }}</p>
+      }
+    </div>
+    <div class="sheet-body">
+      <v-planner-form />
+      <v-plan-results />
+    </div>
+  </v-sheet>
+}

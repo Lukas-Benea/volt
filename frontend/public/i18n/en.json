@@ -1,0 +1,456 @@
+{
+  "common": {
+    "close": "Close",
+    "dismiss": "Dismiss",
+    "loading": "Loading",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "optional": "Optional"
+  },
+  "nav": {
+    "main": "Main",
+    "skip": "Skip to content",
+    "plan": "Plan",
+    "trips": "Trips",
+    "garage": "Garage",
+    "support": "Help",
+    "account": "Account"
+  },
+  "sheet": {
+    "handle": "Resize panel",
+    "state": {
+      "peek": "Panel collapsed",
+      "half": "Panel half open",
+      "full": "Panel fully open"
+    }
+  },
+  "soc": {
+    "label": "Battery",
+    "reserve": "Reserve {{value}} %",
+    "target": "Charge to {{value}} %"
+  },
+  "connector": {
+    "CCS2": "CCS",
+    "TYPE2": "Type 2",
+    "CHADEMO": "CHAdeMO",
+    "CCS1": "CCS (US)",
+    "TYPE1": "Type 1",
+    "TESLA": "Tesla"
+  },
+  "strategy": {
+    "EARLIEST_ARRIVAL": "Short stops",
+    "FEWEST_STOPS": "Fewest stops"
+  },
+  "forms": {
+    "required": "Fill in this field.",
+    "email": "Enter an email address like name@example.com.",
+    "minLength": "Use at least {{n}} characters.",
+    "maxLength": "Use at most {{n}} characters.",
+    "min": "The lowest value is {{n}}.",
+    "max": "The highest value is {{n}}.",
+    "mismatch": "The two entries do not match.",
+    "invalid": "Check this value."
+  },
+  "errors": {
+    "EMAIL_TAKEN": "This email is already registered. Log in instead.",
+    "INVALID_CREDENTIALS": "Email or password is wrong.",
+    "VALIDATION_FAILED": "Some fields need another look.",
+    "UNAUTHORIZED": "Your session ended. Log in again.",
+    "FORBIDDEN": "You cannot do this.",
+    "NOT_FOUND": "This does not exist anymore.",
+    "RATE_LIMITED": "Too many attempts. Wait a minute and try again.",
+    "NO_VEHICLE": "Add a car in your garage before planning.",
+    "ROUTE_NOT_FOUND": "No road route between these places. Check that both can be reached by car.",
+    "ROUTE_TOO_LONG": "This route is longer than we can plan in one go. Split it with a stop on the way.",
+    "SAME_PLACE": "Start and destination are the same place.",
+    "TARGET_TOO_LOW": "Set the charge target at least 10 % above the reserve.",
+    "PLAN_UNREACHABLE": "This plan does not reach the destination, so it cannot be saved.",
+    "INTEGRATION_NOT_CONFIGURED": "A map service is not set up on this server.",
+    "UPSTREAM_UNAVAILABLE": "A map service did not answer. Try again in a moment.",
+    "UPSTREAM_QUOTA": "The routing service is busy for now. Try again later.",
+    "WRONG_PASSWORD": "The current password is wrong.",
+    "PLACE_KIND_TAKEN": "You already saved a place of this kind.",
+    "SHARE_NOT_FOUND": "This link does not exist or was turned off.",
+    "INTERNAL_ERROR": "Something went wrong on our side. Try again.",
+    "NETWORK": "No connection to Volt³. Check your internet connection.",
+    "UNKNOWN": "Something went wrong. Try again."
+  },
+  "warnings": {
+    "STATIONS_UNAVAILABLE": "Charging stations could not be loaded. The route is shown without stops.",
+    "FILTERS_TOO_STRICT": "No station on this route matches your car and filters. Loosen the filters under Options.",
+    "START_BELOW_RESERVE": "You start below your reserve. The first leg uses part of it.",
+    "WEATHER_UNAVAILABLE": "No forecast for this departure, so the plan assumes mild weather."
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "passwordHint": "At least 8 characters.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "legal": "Volt³ is a portfolio project. Plans are estimates; check chargers before you rely on them.",
+    "login": {
+      "title": "Log in",
+      "lead": "Your cars, trips and places are waiting.",
+      "submit": "Log in",
+      "noAccount": "New to Volt³?",
+      "toRegister": "Create an account"
+    },
+    "register": {
+      "title": "Create your account",
+      "lead": "Free. You only need an email address.",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "toLogin": "Log in"
+    },
+    "visual": {
+      "stop": "Stop 1: Golling, A10",
+      "meta": "150 kW, 18 min",
+      "charge": "Charge",
+      "claim": "Know where you charge before you leave."
+    }
+  },
+  "planner": {
+    "title": "Plan a trip",
+    "heading": "Plan a trip",
+    "panel": "Trip planner",
+    "loading": "Planning your route and finding chargers along it.",
+    "errorTitle": "This trip could not be planned",
+    "strategies": "Charging strategy",
+    "fastest": "Fastest",
+    "stopsCount": "{{n}} stops",
+    "unreachableShort": "Does not reach",
+    "samePlans": "Both strategies lead to the same stops on this trip.",
+    "summary": "Trip summary",
+    "arrive": "Arrive at",
+    "totalTime": "{{time}} in total",
+    "distance": "Distance",
+    "driving": "Driving",
+    "charging": "Charging",
+    "cost": "Energy cost",
+    "timeline": "Route with charging stops",
+    "depart": "Leave at {{time}} with {{soc}} %",
+    "arrivalCharge": "Arrive at {{time}}",
+    "noStops": "No charging needed on the way.",
+    "save": "Save trip",
+    "saved": "Trip saved",
+    "savedAs": "Saved as {{title}}.",
+    "viewTrips": "View trips",
+    "share": "Share link",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "gpx": "Download GPX",
+    "footnote": "Planned with {{n}} chargers from OpenChargeMap. Charging times follow a typical charging curve and can differ on the day.",
+    "effects": {
+      "cold": "{{t}} °C at departure: about {{pct}} % more energy than rated.",
+      "mild": "{{t}} °C at departure: no extra energy for heating or cooling.",
+      "climb": "{{up}} m of climbing on the way."
+    },
+    "co2": {
+      "saved": "About {{kg}} kg CO₂ less than a petrol car",
+      "explain": "A petrol car using {{l}} l/100 km emits about {{petrol}} kg on this trip. Generating the electricity for your car emits about {{electric}} kg at {{g}} g CO₂ per kWh. Building the cars and producing the fuel are not counted."
+    },
+    "elevation": {
+      "title": "Elevation",
+      "label": "Elevation profile from {{min}} m to {{max}} m, charging stops marked"
+    },
+    "map": {
+      "label": "Map of the route"
+    },
+    "unreachable": {
+      "title": "Your car cannot reach the destination",
+      "where": "Around {{km}} into the trip the battery would drop below your {{reserve}} % reserve, and there is no charger in reach that fits your car and filters.",
+      "last": "The last reachable charger is {{name}}.",
+      "tipCharge": "Start with more charge or lower the reserve.",
+      "tipFilters": "Allow slower chargers or more plug types under Options.",
+      "tipVia": "Add a stop on the way that has chargers nearby."
+    },
+    "stop": {
+      "atKm": "After {{km}}",
+      "detour": "{{km}} off the route",
+      "charge": "Charge",
+      "time": "Charging",
+      "energy": "Energy",
+      "cost": "Cost",
+      "tariff": "Tariff listed by the operator: {{text}}",
+      "showPlaces": "Places nearby",
+      "hidePlaces": "Hide places",
+      "placesNone": "Nothing listed within 1.5 km.",
+      "placesFailed": "Places could not be loaded right now.",
+      "placesSource": "Places from OpenTripMap."
+    },
+    "place": {
+      "myLocation": "My location",
+      "clear": "Clear",
+      "none": "No place found. Try a city or a full address.",
+      "failed": "Search is not available right now.",
+      "keepTyping": "Type at least 3 letters."
+    },
+    "form": {
+      "from": "From",
+      "to": "To",
+      "via": "Stop",
+      "fromPlaceholder": "Start",
+      "toPlaceholder": "City, address or place",
+      "viaPlaceholder": "Place on the way",
+      "addVia": "Add stop",
+      "removeVia": "Remove stop",
+      "swap": "Swap",
+      "car": "Car",
+      "charge": "Battery now",
+      "range": "About {{range}} before reaching your {{reserve}} % reserve, at rated consumption.",
+      "noCar": "Add your car first. The plan depends on its battery and charging speed.",
+      "addCar": "Add a car",
+      "options": "Options",
+      "reserve": "Arrive with at least",
+      "target": "Charge up to",
+      "departure": "Departure",
+      "avoidHighways": "Avoid motorways",
+      "avoidHighwaysHint": "Slower, but often more chargers in towns.",
+      "connectors": "Plug types",
+      "connectorsHint": "None selected means every plug your car supports.",
+      "minPower": "Charger power",
+      "anyPower": "Any",
+      "submit": "Plan route"
+    }
+  },
+  "trips": {
+    "title": "Trips",
+    "lead": "Your saved trips. Open one to plan it again with today's chargers and weather.",
+    "planNew": "Plan a trip",
+    "statsLabel": "Your totals",
+    "stats": {
+      "distance": "Planned",
+      "co2": "CO₂ saved",
+      "stops": "Charging stops",
+      "trips": "Trips"
+    },
+    "chartCaption": "Distance per month, last twelve months",
+    "listLabel": "Saved trips",
+    "emptyTitle": "No trips yet",
+    "emptyText": "Plan a route and save it. Your trips and their charging stops show up here.",
+    "planFirst": "Plan your first trip",
+    "failedTitle": "Trips could not be loaded",
+    "failedText": "Check your connection and try again.",
+    "shared": "Shared",
+    "distance": "Distance",
+    "duration": "Time",
+    "stops": "Stops",
+    "cost": "Cost",
+    "open": "Open",
+    "gpxFor": "Download GPX for {{title}}",
+    "deleteFor": "Delete {{title}}",
+    "more": "Show more",
+    "deleteTitle": "Delete trip",
+    "deleteText": "{{title}} and its share link will be removed. This cannot be undone.",
+    "deleteConfirm": "Delete trip",
+    "deleted": "{{title}} deleted",
+    "shareFor": "Copy share link for {{title}}"
+  },
+  "places": {
+    "title": "Saved places",
+    "add": "Add",
+    "addTitle": "Save a place",
+    "empty": "Save Home and Work to pick them with one tap in the planner.",
+    "recent": "Recent searches",
+    "recentEmpty": "Places you search for show up here.",
+    "clearRecent": "Clear",
+    "removeFor": "Remove {{label}}",
+    "kindLabel": "Type",
+    "kind": {
+      "HOME": "Home",
+      "WORK": "Work",
+      "CUSTOM": "Other"
+    },
+    "kindTaken": "You already have one. Remove it first to replace it.",
+    "name": "Name",
+    "address": "Place",
+    "needPlace": "Choose a place from the list.",
+    "needName": "Give the place a name.",
+    "save": "Save place",
+    "saved": "{{label}} saved",
+    "removed": "{{label}} removed"
+  },
+  "garage": {
+    "title": "Garage",
+    "lead": "The active car is used for planning. Range is calculated from battery and consumption.",
+    "add": "Add car",
+    "addFirst": "Add your car",
+    "addTitle": "Add a car",
+    "editTitle": "Edit car",
+    "save": "Add car",
+    "saveChanges": "Save changes",
+    "added": "Car added",
+    "updated": "Car updated",
+    "active": "Active",
+    "makeActive": "Use for planning",
+    "planWith": "Plan a trip",
+    "activated": "{{label}} is now used for planning",
+    "ratedRange": "Range on a full battery, rated",
+    "battery": "Usable battery",
+    "consumption": "Consumption",
+    "dc": "Fast charging",
+    "connectors": "Plugs",
+    "editFor": "Edit {{label}}",
+    "deleteFor": "Delete {{label}}",
+    "deleteTitle": "Delete car",
+    "deleteText": "{{label}} will be removed from your garage. Saved trips keep their plan.",
+    "deleteConfirm": "Delete car",
+    "deleted": "{{label}} deleted",
+    "emptyTitle": "No car yet",
+    "welcomeTitle": "Welcome. Add your car first",
+    "emptyText": "Choose your model from the list or enter the values from its data sheet. Volt³ needs them to plan charging stops.",
+    "failedTitle": "Your garage could not be loaded",
+    "failedText": "Check your connection and try again.",
+    "form": {
+      "model": "Model",
+      "modelHint": "Fills in typical values. You can change every field.",
+      "custom": "Not in the list",
+      "make": "Make",
+      "modelName": "Model",
+      "nickname": "Nickname",
+      "range": "Range on a full battery",
+      "rangeHint": "Rated. Cold weather and motorway speed use more.",
+      "battery": "Usable battery (kWh)",
+      "batteryHint": "Net capacity, usually a few kWh below the advertised size.",
+      "consumption": "Consumption (kWh/100 km)",
+      "dc": "Max DC charging (kW)",
+      "ac": "Max AC charging (kW)",
+      "mass": "Weight (kg)",
+      "connectors": "Plugs",
+      "connectorsRequired": "Choose at least one plug."
+    }
+  },
+  "profile": {
+    "title": "Account",
+    "lead": "Logged in as {{email}}.",
+    "logout": "Log out",
+    "preferences": "Planning preferences",
+    "preferencesLead": "Defaults for new plans. You can still change them per trip.",
+    "unitsLabel": "Distances in",
+    "units": {
+      "km": "Kilometres",
+      "mi": "Miles"
+    },
+    "themeLabel": "Appearance",
+    "theme": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "highwaysHint": "Used as the default in the planner.",
+    "reserve": "Arrive with at least",
+    "target": "Charge up to",
+    "prices": "Energy prices ({{currency}} per kWh)",
+    "pricesHint": "Used for cost estimates. Public prices vary a lot; use what you usually pay.",
+    "priceHome": "At home",
+    "priceAc": "Public AC",
+    "priceDc": "Fast charging",
+    "saveSettings": "Save preferences",
+    "settingsSaved": "Preferences saved",
+    "account": "Name and email",
+    "saveProfile": "Save",
+    "profileSaved": "Account updated",
+    "password": "Password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "passwordForEmail": "Enter your current password to change your email.",
+    "savePassword": "Change password",
+    "passwordSaved": "Password changed",
+    "help": "Help",
+    "helpText": "Found a wrong charger or a plan that does not add up? Tell us.",
+    "contact": "Contact support",
+    "deleteTitle": "Delete account",
+    "deleteText": "Deletes your account with all cars, trips and places. This cannot be undone.",
+    "deleteButton": "Delete account",
+    "deleteConfirmText": "Enter your password to delete your account and all its data.",
+    "deleteFinal": "Delete everything",
+    "deleted": "Your account was deleted."
+  },
+  "support": {
+    "title": "Help",
+    "lead": "Questions, a wrong charger, an idea. We answer within two working days.",
+    "category": "Topic",
+    "categories": {
+      "PLANNING": "Route or charging plan",
+      "ACCOUNT": "Account",
+      "BUG": "Something does not work",
+      "OTHER": "Something else"
+    },
+    "subject": "Subject",
+    "message": "Message",
+    "messageHint": "For plan questions, include start, destination and your car.",
+    "emailHint": "We send the answer here.",
+    "send": "Send message",
+    "doneTitle": "Message sent",
+    "doneText": "We sent a confirmation to {{email}}. Mention this number if you write again.",
+    "another": "Send another message"
+  },
+  "shared": {
+    "cta": "Plan your own trip",
+    "meta": "{{date}}, {{car}}",
+    "missingTitle": "This trip is not shared anymore",
+    "missingText": "The owner turned the link off or deleted the trip."
+  },
+  "notFound": {
+    "title": "This road ends here",
+    "body": "The page you were looking for does not exist or was moved.",
+    "action": "Back to the start"
+  },
+  "landing": {
+    "home": "Volt³ home",
+    "cta": "Plan a route",
+    "openPlanner": "Open planner",
+    "login": "Log in",
+    "battery": "Battery",
+    "strip": {
+      "label": "Sample trip from Linz to Venice",
+      "stop": "Charging stop"
+    },
+    "hero": {
+      "title": "Every charging stop, planned before you leave.",
+      "lead": "Volt³ plans electric road trips around the cold, the climbs and the plug your car takes. You see where to stop, for how long, and what you arrive with.",
+      "next": "Linz to Venice: {{distance}} km over the Alps in November. Scroll to drive it."
+    },
+    "doubt": {
+      "paper": "On paper, this car does 460 km.",
+      "cold": "At {{temp}} °C it uses {{pct}} % more per kilometre.",
+      "climb": "On the way over the Alps the road climbs {{climb}} m.",
+      "plug": "And not every charger along the way takes your plug.",
+      "barPaper": "460 km on paper",
+      "barCold": "about {{km}} km in the cold",
+      "silence": "So here is the whole drive, kilometre by kilometre."
+    },
+    "drive": {
+      "title": "Linz to Venice, as Volt³ planned it",
+      "meta": "Sample plan: {{vehicle}}, leaving {{day}} at {{time}}, {{temp}} °C, starting at {{start}} %, reserve {{reserve}} %.",
+      "charging": "Charging",
+      "arrived": "Arrived",
+      "distance": "Distance",
+      "elevation": "Elevation",
+      "clock": "Time",
+      "noteFirst": "A short top-up before the Alps: {{arrive}} to {{depart}} % in {{min}} minutes.",
+      "noteLast": "Arrives with {{arrive}} %, exactly the reserve you set. {{min}} minutes to {{depart}} %, enough for the rest of the way.",
+      "noteArrive": "Arrives at {{time}} with {{soc}} % left.",
+      "summary": "Elevation profile of the {{distance}} km route with {{climb}} m of climbing. Stop 1: {{s1}}, arriving with {{a1}} %, charging to {{d1}} % in {{m1}} minutes. Stop 2: {{s2}}, arriving with {{a2}} %, charging to {{d2}} % in {{m2}} minutes. Arrival in Venice at {{time}} with {{soc}} %."
+    },
+    "plug": {
+      "title": "Fast charging is only fast at the start.",
+      "body": "Most cars take full power up to about half charge and slow down after that. Volt³ plans with each car's charging curve, so a stop ends before charging gets slow. At Fella that means {{arrive}} to {{depart}} % in {{min}} minutes."
+    },
+    "pause": {
+      "title": "Two stops, {{min}} minutes of charging.",
+      "body": "Long enough for a coffee and a short walk. For this trip Volt³ compared {{stations}} stations along the route and picked the plan that arrives first.",
+      "alt": "A small town square in the morning: café chairs, an old castle wall above the roofs, a dark green electric car at the edge."
+    },
+    "arrive": {
+      "title": "Venice at {{time}}, with {{soc}} % left.",
+      "body": "{{distance}} km, two stops, {{h}} h {{m}} min door to door, about {{cost}} for charging at listed prices."
+    },
+    "foot": {
+      "label": "More",
+      "note": "Sample plan computed with Volt³ on {{day}} with live station and weather data. The photos on this page are generated and show no real places.",
+      "styleguide": "Style guide"
+    }
+  }
+}

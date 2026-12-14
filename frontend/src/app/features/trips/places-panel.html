@@ -1,0 +1,107 @@
+<section class="block" aria-labelledby="saved-title">
+  <div class="block-head">
+    <h2 id="saved-title" class="section-title">{{ 'places.title' | transloco }}</h2>
+    <button v-button variant="ghost" size="sm" type="button" (click)="openAdd()">
+      <svg [lucideIcon]="icons.add" aria-hidden="true"></svg>{{ 'places.add' | transloco }}
+    </button>
+  </div>
+  @if (places.saved() === null) {
+    <v-skeleton height="3rem" />
+    <v-skeleton height="3rem" />
+  } @else if (places.saved()!.length === 0) {
+    <p class="empty">{{ 'places.empty' | transloco }}</p>
+  } @else {
+    <ul class="rows">
+      @for (p of places.saved(); track p.id) {
+        <li>
+          <svg [lucideIcon]="kindIcon[p.kind]" class="row-icon" aria-hidden="true"></svg>
+          <span class="row-text">
+            <span class="row-label">{{ p.label }}</span>
+            <span class="row-sub">{{ p.address }}</span>
+          </span>
+          <button
+            v-icon-button
+            type="button"
+            [attr.aria-label]="'places.removeFor' | transloco: { label: p.label }"
+            (click)="remove(p)"
+          >
+            <svg [lucideIcon]="icons.del" aria-hidden="true"></svg>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<section class="block" aria-labelledby="recent-title">
+  <div class="block-head">
+    <h2 id="recent-title" class="section-title">{{ 'places.recent' | transloco }}</h2>
+    @if (places.recent()?.length) {
+      <button v-button variant="ghost" size="sm" type="button" (click)="places.clearRecent()">
+        {{ 'places.clearRecent' | transloco }}
+      </button>
+    }
+  </div>
+  @if (places.recent() === null) {
+    <v-skeleton height="2.5rem" />
+  } @else if (places.recent()!.length === 0) {
+    <p class="empty">{{ 'places.recentEmpty' | transloco }}</p>
+  } @else {
+    <ul class="rows">
+      @for (r of places.recent(); track r.id) {
+        <li>
+          <svg [lucideIcon]="icons.recent" class="row-icon" aria-hidden="true"></svg>
+          <span class="row-text"
+            ><span class="row-label">{{ r.label }}</span></span
+          >
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<v-dialog #dialog [heading]="'places.addTitle' | transloco">
+  <div class="dialog-form">
+    <div class="kind">
+      <span class="kind-label">{{ 'places.kindLabel' | transloco }}</span>
+      <v-segmented
+        [label]="'places.kindLabel' | transloco"
+        [options]="kindOptions"
+        [ngModel]="kind()"
+        (ngModelChange)="kind.set($event)"
+      />
+      @if (kind() !== 'CUSTOM' && takenKinds().has(kind())) {
+        <p class="hint">{{ 'places.kindTaken' | transloco }}</p>
+      }
+    </div>
+    @if (kind() === 'CUSTOM') {
+      <v-field [label]="'places.name' | transloco">
+        <input
+          vInput
+          type="text"
+          maxlength="60"
+          [ngModel]="label()"
+          (ngModelChange)="label.set($event)"
+        />
+      </v-field>
+    }
+    <v-place-input
+      [label]="'places.address' | transloco"
+      [placeholder]="'planner.form.toPlaceholder' | transloco"
+      marker="end"
+      [value]="place()"
+      (valueChange)="place.set($event)"
+    />
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  </div>
+  <ng-container vDialogActions>
+    <button v-button variant="ghost" type="button" (click)="dialog.close()">
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button v-button type="button" [loading]="saving()" (click)="save()">
+      {{ 'places.save' | transloco }}
+    </button>
+  </ng-container>
+</v-dialog>

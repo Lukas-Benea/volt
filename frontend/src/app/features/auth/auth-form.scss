@@ -1,0 +1,35 @@
+.form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.form-error {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-weight: var(--weight-medium);
+}
+
+.password {
+  position: relative;
+  width: 100%;
+
+  input {
+    padding-right: calc(var(--control-h) + var(--space-1));
+  }
+}
+
+.reveal {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.switch {
+  color: var(--color-ink-muted);
+
+  a {
+    font-weight: var(--weight-semibold);
+  }
+}

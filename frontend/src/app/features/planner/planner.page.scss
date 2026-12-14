@@ -1,0 +1,76 @@
+@use 'styles/mixins' as m;
+
+:host {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+
+  @include m.desktop {
+    display: grid;
+    grid-template-columns: var(--panel-w) minmax(0, 1fr);
+  }
+
+  @include m.wide {
+    grid-template-columns: 27rem minmax(0, 1fr);
+  }
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+
+  @include m.desktop {
+    position: relative;
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.panel {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+  height: 100dvh;
+  padding: var(--space-6) var(--space-5) var(--space-12);
+  overflow-y: auto;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+}
+
+.panel-head h2 {
+  font-size: var(--text-2xl);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sheet-title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.sheet-meta {
+  font-size: var(--text-sm);
+  color: var(--color-ink-subtle);
+}
+
+.sheet-arrive {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+}
+
+.sheet-body {
+  display: grid;
+  gap: var(--space-6);
+  padding-top: var(--space-2);
+}

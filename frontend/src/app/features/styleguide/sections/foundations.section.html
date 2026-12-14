@@ -1,0 +1,134 @@
+<section id="colour" aria-labelledby="colour-title">
+  <div class="section-head">
+    <h2 id="colour-title">Colour</h2>
+    <p>
+      One accent. Emerald is a fill with high-contrast ink in both themes; text that has to read as
+      accent uses the accent text token. Status colours only appear where they mean something.
+    </p>
+  </div>
+
+  <div class="swatches">
+    @for (s of brand; track s.token) {
+      <figure
+        class="swatch"
+        [style.background]="'var(' + s.token + ')'"
+        [style.color]="'var(' + s.ink + ')'"
+      >
+        <figcaption>
+          <strong>{{ s.name }}</strong>
+          <span>{{ s.role }}</span>
+          <code>{{ s.token }}</code>
+        </figcaption>
+      </figure>
+    }
+  </div>
+
+  <div class="swatches swatches--small">
+    @for (s of status; track s.token) {
+      <figure
+        class="swatch"
+        [style.background]="'var(' + s.token + ')'"
+        [style.color]="'var(' + s.ink + ')'"
+      >
+        <figcaption>
+          <strong>{{ s.name }}</strong>
+          <span>{{ s.role }}</span>
+          <code>{{ s.token }}</code>
+        </figcaption>
+      </figure>
+    }
+  </div>
+
+  <div class="inks">
+    @for (i of inks; track i.token) {
+      <p [style.color]="'var(' + i.token + ')'">
+        {{ i.label }} <code>{{ i.token }}</code>
+      </p>
+    }
+  </div>
+  <p class="note">All text pairs meet WCAG AA (4.5:1) in both themes. Control borders meet 3:1.</p>
+</section>
+
+<section id="type" aria-labelledby="type-title">
+  <div class="section-head">
+    <h2 id="type-title">Type</h2>
+    <p>
+      Barlow for text and interface, Barlow Condensed for headings and every figure. Both come from
+      highway signage. Figures are tabular so values do not shift while they change.
+    </p>
+  </div>
+
+  <div class="scale">
+    @for (row of scale; track row.token) {
+      <div class="scale-row">
+        <span class="meta">
+          <code>{{ row.token }}</code>
+          <span>{{ row.px }} px, {{ row.note }}</span>
+        </span>
+        <span
+          class="sample"
+          [class.figures]="row.figures"
+          [class.display]="row.px >= 25"
+          [style.font-size]="'var(' + row.token + ')'"
+          >{{ row.sample }}
+          @if (row.figures) {
+            <span class="sample-unit">km</span>
+          }
+        </span>
+      </div>
+    }
+  </div>
+
+  <div class="pairing">
+    <div>
+      <p class="pairing-figure figures">2 h 47 min</p>
+      <p class="note">Drive time, Barlow Condensed 600</p>
+    </div>
+    <div>
+      <p class="pairing-figure figures">38<span class="sample-unit">kWh</span></p>
+      <p class="note">Energy, unit in Barlow 500 at half size</p>
+    </div>
+    <div>
+      <p class="pairing-figure figures">14:32</p>
+      <p class="note">Arrival time</p>
+    </div>
+  </div>
+</section>
+
+<section id="space" aria-labelledby="space-title">
+  <div class="section-head">
+    <h2 id="space-title">Space and depth</h2>
+    <p>
+      A 4 px grid. Radius grows with the size of the surface, shadows have a real offset and only
+      lift what floats above the page.
+    </p>
+  </div>
+
+  <div class="spaces">
+    @for (n of spaces; track n) {
+      <div class="space-row">
+        <code>--space-{{ n }}</code>
+        <span class="space-bar" [style.width]="'var(--space-' + n + ')'"></span>
+        <span class="note">{{ n * 4 }} px</span>
+      </div>
+    }
+  </div>
+
+  <div class="depth">
+    @for (r of radii; track r.token) {
+      <div class="radius-box" [style.border-radius]="'var(' + r.token + ')'">
+        <code>{{ r.token }}</code>
+        <span class="note">{{ r.use }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="depth">
+    @for (s of shadows; track s.token) {
+      <div class="shadow-box" [style.box-shadow]="'var(' + s.token + ')'">
+        <code>{{ s.token }}</code>
+        <span class="note">{{ s.use }}</span>
+      </div>
+    }
+  </div>
+</section>

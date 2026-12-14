@@ -1,0 +1,148 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>{{ 'garage.title' | transloco }}</h1>
+      <p>{{ 'garage.lead' | transloco }}</p>
+    </div>
+    @if (vehicles()?.length) {
+      <button v-button type="button" (click)="openNew()">
+        <svg [lucideIcon]="icons.add" aria-hidden="true"></svg>{{ 'garage.add' | transloco }}
+      </button>
+    }
+  </header>
+
+  @if (failed()) {
+    <v-empty-state
+      tone="danger"
+      [icon]="icons.offline"
+      [heading]="'garage.failedTitle' | transloco"
+      [text]="'garage.failedText' | transloco"
+    >
+      <button v-button variant="secondary" type="button" (click)="load()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </v-empty-state>
+  } @else if (vehicles() === null) {
+    <div class="grid" role="status" [attr.aria-label]="'common.loading' | transloco">
+      <v-skeleton height="15rem" radius="var(--radius-md)" />
+      <v-skeleton height="15rem" radius="var(--radius-md)" />
+    </div>
+  } @else if (vehicles()!.length === 0) {
+    <div class="first">
+      <v-empty-state
+        [icon]="icons.car"
+        [heading]="(welcome() ? 'garage.welcomeTitle' : 'garage.emptyTitle') | transloco"
+        [text]="'garage.emptyText' | transloco"
+      >
+        <button v-button type="button" (click)="openNew()">
+          <svg [lucideIcon]="icons.add" aria-hidden="true"></svg>{{ 'garage.addFirst' | transloco }}
+        </button>
+      </v-empty-state>
+    </div>
+  } @else {
+    <ul class="grid">
+      @for (v of vehicles(); track v.id) {
+        <li class="car" [class.is-active]="v.active">
+          <div class="car-head">
+            <div>
+              <h2 class="car-title">{{ v.nickname || v.make + ' ' + v.model }}</h2>
+              @if (v.nickname) {
+                <p class="car-sub">{{ v.make }} {{ v.model }}</p>
+              }
+            </div>
+            @if (v.active) {
+              <v-badge tone="accent">{{ 'garage.active' | transloco }}</v-badge>
+            }
+          </div>
+          <p class="range figures">
+            {{ v.ratedRangeKm | distance: 'value'
+            }}<span class="unit">{{ v.ratedRangeKm | distance: 'unit' }}</span>
+          </p>
+          <p class="range-label">{{ 'garage.ratedRange' | transloco }}</p>
+          <dl class="specs">
+            <div>
+              <dt>{{ 'garage.battery' | transloco }}</dt>
+              <dd>{{ v.usableBatteryKwh }} kWh</dd>
+            </div>
+            <div>
+              <dt>{{ 'garage.consumption' | transloco }}</dt>
+              <dd>{{ v.consumptionKwh100km }} kWh/100 km</dd>
+            </div>
+            <div>
+              <dt>{{ 'garage.dc' | transloco }}</dt>
+              <dd>{{ v.maxDcKw }} kW</dd>
+            </div>
+            <div>
+              <dt>{{ 'garage.connectors' | transloco }}</dt>
+              <dd>{{ v.connectors.join(', ') }}</dd>
+            </div>
+          </dl>
+          <div class="car-actions">
+            @if (!v.active) {
+              <button
+                v-button
+                variant="secondary"
+                size="sm"
+                type="button"
+                [loading]="busy() === v.id"
+                (click)="activate(v)"
+              >
+                {{ 'garage.makeActive' | transloco }}
+              </button>
+            } @else {
+              <a v-button variant="secondary" size="sm" routerLink="/plan">{{
+                'garage.planWith' | transloco
+              }}</a>
+            }
+            <button
+              v-icon-button
+              type="button"
+              [attr.aria-label]="'garage.editFor' | transloco: { label: v.label }"
+              (click)="openEdit(v)"
+            >
+              <svg [lucideIcon]="icons.edit" aria-hidden="true"></svg>
+            </button>
+            <button
+              v-icon-button
+              type="button"
+              [attr.aria-label]="'garage.deleteFor' | transloco: { label: v.label }"
+              (click)="askDelete(v)"
+            >
+              <svg [lucideIcon]="icons.del" aria-hidden="true"></svg>
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+<v-dialog #editor wide [heading]="(editing() ? 'garage.editTitle' : 'garage.addTitle') | transloco">
+  <v-vehicle-form #form [vehicle]="editing()" (submitted)="save($event)" />
+  <ng-container vDialogActions>
+    <button v-button variant="ghost" type="button" (click)="editor.close()">
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button v-button type="button" [loading]="saving()" (click)="submitForm()">
+      {{ (editing() ? 'garage.saveChanges' : 'garage.save') | transloco }}
+    </button>
+  </ng-container>
+</v-dialog>
+
+<v-dialog #confirm [heading]="'garage.deleteTitle' | transloco">
+  <p>{{ 'garage.deleteText' | transloco: { label: toDelete()?.label ?? '' } }}</p>
+  <ng-container vDialogActions>
+    <button v-button variant="ghost" type="button" (click)="confirm.close()">
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      v-button
+      variant="danger"
+      type="button"
+      [loading]="busy() === toDelete()?.id"
+      (click)="doDelete()"
+    >
+      {{ 'garage.deleteConfirm' | transloco }}
+    </button>
+  </ng-container>
+</v-dialog>

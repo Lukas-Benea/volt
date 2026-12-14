@@ -1,0 +1,46 @@
+<a class="skip" href="#main">{{ 'nav.skip' | transloco }}</a>
+
+<nav class="rail" [attr.aria-label]="'nav.main' | transloco">
+  <a routerLink="/plan" class="home"><v-logo [wordmark]="false" /></a>
+  <ul class="rail-items">
+    @for (item of nav; track item.path) {
+      <li>
+        <a [routerLink]="item.path" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+          <svg [lucideIcon]="item.icon" aria-hidden="true"></svg>
+          <span>{{ item.label | transloco }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+  <ul class="rail-items rail-bottom">
+    <li>
+      <a routerLink="/support" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        <svg [lucideIcon]="icons.support" aria-hidden="true"></svg>
+        <span>{{ 'nav.support' | transloco }}</span>
+      </a>
+    </li>
+    <li>
+      <a routerLink="/profile" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <span>{{ 'nav.account' | transloco }}</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<main id="main" class="main" [class.full-bleed]="fullBleed()" tabindex="-1">
+  <router-outlet />
+</main>
+
+<nav class="tabs" [attr.aria-label]="'nav.main' | transloco">
+  @for (item of nav; track item.path) {
+    <a [routerLink]="item.path" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+      <svg [lucideIcon]="item.icon" aria-hidden="true"></svg>
+      <span>{{ item.label | transloco }}</span>
+    </a>
+  }
+  <a routerLink="/profile" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+    <svg [lucideIcon]="icons.account" aria-hidden="true"></svg>
+    <span>{{ 'nav.account' | transloco }}</span>
+  </a>
+</nav>

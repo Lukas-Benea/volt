@@ -1,0 +1,92 @@
+<form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @if (formError()) {
+    <p class="form-error" role="alert">{{ formError() }}</p>
+  }
+  <v-field [label]="'garage.form.model' | transloco" [hint]="'garage.form.modelHint' | transloco">
+    <select vInput (change)="pickModel($event)">
+      <option value="">{{ 'garage.form.custom' | transloco }}</option>
+      @for (m of models(); track m.id) {
+        <option [value]="m.id" [selected]="form.value.modelId === m.id">
+          {{ m.make }} {{ m.model }} {{ m.variant }}
+        </option>
+      }
+    </select>
+  </v-field>
+
+  <div class="grid">
+    <v-field [label]="'garage.form.make' | transloco" [error]="err('make')">
+      <input vInput type="text" formControlName="make" />
+    </v-field>
+    <v-field [label]="'garage.form.modelName' | transloco" [error]="err('model')">
+      <input vInput type="text" formControlName="model" />
+    </v-field>
+    <v-field
+      [label]="'garage.form.nickname' | transloco"
+      [optionalText]="'common.optional' | transloco"
+      [error]="err('nickname')"
+    >
+      <input vInput type="text" formControlName="nickname" />
+    </v-field>
+  </div>
+
+  <div class="preview" aria-live="polite">
+    <span class="preview-label">{{ 'garage.form.range' | transloco }}</span>
+    <span class="preview-value figures">
+      @if (range(); as r) {
+        {{ r | distance: 'value' }}<span class="unit">{{ r | distance: 'unit' }}</span>
+      } @else {
+        0
+      }
+    </span>
+    <span class="preview-hint">{{ 'garage.form.rangeHint' | transloco }}</span>
+  </div>
+
+  <div class="grid">
+    <v-field
+      [label]="'garage.form.battery' | transloco"
+      [error]="err('usableBatteryKwh')"
+      [hint]="'garage.form.batteryHint' | transloco"
+    >
+      <input
+        vInput
+        type="number"
+        inputmode="decimal"
+        step="0.1"
+        formControlName="usableBatteryKwh"
+      />
+    </v-field>
+    <v-field [label]="'garage.form.consumption' | transloco" [error]="err('consumptionKwh100km')">
+      <input
+        vInput
+        type="number"
+        inputmode="decimal"
+        step="0.1"
+        formControlName="consumptionKwh100km"
+      />
+    </v-field>
+    <v-field [label]="'garage.form.dc' | transloco" [error]="err('maxDcKw')">
+      <input vInput type="number" inputmode="numeric" formControlName="maxDcKw" />
+    </v-field>
+    <v-field [label]="'garage.form.ac' | transloco" [error]="err('maxAcKw')">
+      <input vInput type="number" inputmode="decimal" step="0.1" formControlName="maxAcKw" />
+    </v-field>
+    <v-field [label]="'garage.form.mass' | transloco" [error]="err('massKg')">
+      <input vInput type="number" inputmode="numeric" formControlName="massKg" />
+    </v-field>
+  </div>
+
+  <fieldset class="connectors">
+    <legend>{{ 'garage.form.connectors' | transloco }}</legend>
+    <div class="chip-row">
+      @for (c of connectorsAll; track c) {
+        <button v-chip [pressed]="hasConnector(c)" (pressedChange)="toggleConnector(c, $event)">
+          {{ 'connector.' + c | transloco }}
+        </button>
+      }
+    </div>
+    @if (err('connectors'); as e) {
+      <p class="error" role="alert">{{ e }}</p>
+    }
+  </fieldset>
+  <button type="submit" hidden></button>
+</form>

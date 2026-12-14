@@ -1,0 +1,145 @@
+@use 'styles/mixins' as m;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+
+  a:first-child {
+    text-decoration: none;
+  }
+}
+
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-rows: 45vh auto;
+
+  @include m.desktop {
+    grid-template-rows: none;
+    grid-template-columns: 26rem minmax(0, 1fr);
+  }
+}
+
+.map {
+  position: relative;
+  min-height: 18rem;
+
+  @include m.desktop {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.info {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-4) var(--space-12);
+  background: var(--color-surface);
+
+  @include m.desktop {
+    grid-column: 1;
+    grid-row: 1;
+    max-height: calc(100dvh - 4.5rem);
+    overflow-y: auto;
+    padding: var(--space-8) var(--space-6);
+    border-right: 1px solid var(--color-border);
+  }
+}
+
+.meta {
+  margin-top: calc(var(--space-3) * -1);
+  color: var(--color-ink-subtle);
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+
+  div {
+    display: grid;
+  }
+
+  dt {
+    font-size: var(--text-sm);
+    color: var(--color-ink-subtle);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-semibold);
+  }
+}
+
+.stops {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: var(--space-3);
+  }
+}
+
+.index {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.stop-body {
+  display: grid;
+  flex: 1;
+  gap: var(--space-2);
+}
+
+.stop-name {
+  font-weight: var(--weight-semibold);
+}
+
+.stop-badges {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.stop-time {
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+.none {
+  color: var(--color-ink-subtle);
+}
+
+.elevation h2 {
+  font-size: var(--text-md);
+  margin-bottom: var(--space-2);
+}

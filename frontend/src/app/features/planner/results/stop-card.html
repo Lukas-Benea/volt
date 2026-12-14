@@ -1,0 +1,76 @@
+<button type="button" class="head" (click)="pick.emit()" [attr.aria-pressed]="selected()">
+  <span class="index figures" aria-hidden="true">{{ stop().position }}</span>
+  <span class="title">
+    <span class="name">{{ stop().name }}</span>
+    <span class="meta">{{ meta() }}</span>
+  </span>
+</button>
+
+<div class="badges">
+  <v-badge tone="accent"
+    ><svg [lucideIcon]="zap" aria-hidden="true"></svg>{{ stop().powerKw }} kW</v-badge
+  >
+  <v-badge tone="outline">{{ 'connector.' + stop().connector | transloco }}</v-badge>
+</div>
+
+<v-soc-meter
+  compact
+  [label]="'planner.stop.charge' | transloco"
+  [from]="stop().arriveSocPct"
+  [value]="stop().departSocPct"
+  [reserve]="reserve()"
+/>
+
+<dl class="facts">
+  <div>
+    <dt>{{ 'planner.stop.time' | transloco }}</dt>
+    <dd class="figures">{{ stop().chargeSeconds | duration }}</dd>
+  </div>
+  <div>
+    <dt>{{ 'planner.stop.energy' | transloco }}</dt>
+    <dd class="figures">{{ stop().energyAddedKwh }}<span class="unit">kWh</span></dd>
+  </div>
+  <div>
+    <dt>{{ 'planner.stop.cost' | transloco }}</dt>
+    <dd class="figures">{{ stop().cost | money: currency() }}</dd>
+  </div>
+</dl>
+@if (stop().usageCost) {
+  <p class="tariff">{{ 'planner.stop.tariff' | transloco: { text: stop().usageCost } }}</p>
+}
+
+<button
+  v-button
+  variant="secondary"
+  size="sm"
+  type="button"
+  class="pois-toggle"
+  [attr.aria-expanded]="poisOpen()"
+  (click)="togglePois()"
+>
+  {{ (poisOpen() ? 'planner.stop.hidePlaces' : 'planner.stop.showPlaces') | transloco }}
+</button>
+
+@if (poisOpen()) {
+  <div class="pois" aria-live="polite">
+    @if (pois() === null) {
+      <v-skeleton height="2.5rem" />
+      <v-skeleton height="2.5rem" />
+    } @else if (poisFailed()) {
+      <p class="pois-note">{{ 'planner.stop.placesFailed' | transloco }}</p>
+    } @else if (pois()!.length === 0) {
+      <p class="pois-note">{{ 'planner.stop.placesNone' | transloco }}</p>
+    } @else {
+      <ul>
+        @for (p of pois(); track p.id) {
+          <li>
+            <svg [lucideIcon]="icon(p)" aria-hidden="true"></svg>
+            <span class="poi-name">{{ p.name }}</span>
+            <span class="poi-dist figures">{{ p.distanceM }} m</span>
+          </li>
+        }
+      </ul>
+      <p class="pois-source">{{ 'planner.stop.placesSource' | transloco }}</p>
+    }
+  </div>
+}

@@ -1,0 +1,45 @@
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="7" />
+      <path d="M18 5 9 18h6l-2 9 9-13h-6z" />
+    </svg>
+    <span class="wordmark">Volt<sup>3</sup></span>
+    <span class="divider" aria-hidden="true"></span>
+    <span class="section-name">Design system</span>
+  </div>
+  <v-segmented
+    class="theme"
+    label="Colour theme"
+    [options]="themeOptions"
+    [ngModel]="theme.preference()"
+    (ngModelChange)="theme.set($event)"
+  />
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="Style guide sections">
+    <ul>
+      @for (item of toc; track item.id) {
+        <li>
+          <a [href]="'styleguide#' + item.id">{{ item.label }}</a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <main class="content">
+    <div class="intro">
+      <h1>Volt³ design system</h1>
+      <p>
+        Tokens and components every screen is built from. Road signage and the instrument cluster
+        are the references: condensed figures, flat plates, one emerald accent for everything that
+        has to do with charging.
+      </p>
+    </div>
+    <v-sg-foundations />
+    <v-sg-controls />
+    <v-sg-feedback />
+    <v-sg-patterns />
+  </main>
+</div>
